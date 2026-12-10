@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rangefinder</title>
+<meta name="claude:search" content="A situational self-assessment that maps how your work behaviour shifts across five situations, such as a normal day, a deadline crunch or a challenged idea, instead of putting you in one personality box. You answer paired statements, rate how each situation affects your energy, share points across six motivators, log check-ins, challenge your own scores, and swap share codes with teammates to build a team view. Glassy, iridescent design with a four-colour quadrant map. Similar to DISC, Insights colours or 16Personalities, but measuring ranges.">
+<meta name="description" content="Map how you work across situations, what drives you and how teammates see you, then build a team view.">
+<meta property="og:title" content="Rangefinder">
+<meta property="og:description" content="Find your range, not your box. A situational work-style test for you and your team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for classmates and teams; matches Panda Hub's Study side
+   IDEA a rangefinder field map seen through frosted, iridescent glass
+   PICTURE the four-colour quadrant map with situation waypoints and hull; team map of baselines and pressure arrows
+   COLOUR warm cream to mint ground, emerald and copper ink; data in red, yellow, green, blue; deep emerald night
+   TYPE Bricolage Grotesque 800 + Manrope
+   LAYOUT laptop: map left, colours and shifts right; phone: title, map, details stacked */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0b1a15);--bg2:light-dark(#eaf3ee,#10241d);--ink:light-dark(#10302a,#e8f3ee);--mut:light-dark(#4b665d,#9db8ae);--line:light-dark(rgba(18,53,43,.13),rgba(232,243,238,.12));--panel:light-dark(#f5f4ee,#13261f);--g1:light-dark(rgba(255,255,255,.66),rgba(255,255,255,.08));--g2:light-dark(rgba(255,255,255,.24),rgba(255,255,255,.03));--em:light-dark(#137a57,#5fd0a3);--cu:light-dark(#a8622f,#e0a571);--btn:light-dark(#0e4a37,#bfeedc);--btnInk:light-dark(#fff,#08251c);--red:#e0443a;--yel:#f0b400;--grn:#2a9a66;--blu:#2f6bd8;--iri:conic-gradient(from var(--a),#0b5d44,#1f8f6a,#7fd6b0,#f3c79a,#c9834f,#8a4a22,#c9834f,#f3c79a,#7fd6b0,#1f8f6a,#0b5d44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:var(--bg2)}
+body{background:linear-gradient(160deg,var(--bg) 0%,var(--bg) 35%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}[hidden]{display:none!important}
+@keyframes spin{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.iri{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.iri i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8}
+:root[data-theme=dark] .iri i{opacity:.2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .iri i{opacity:.2}}
+.iri i:nth-child(1){width:480px;height:480px;background:#9fd8bf;top:-160px;left:-120px}
+.iri i:nth-child(2){width:420px;height:420px;background:#f1c094;top:18%;right:-160px}
+.iri i:nth-child(3){width:380px;height:380px;background:#7cc7a5;bottom:-140px;left:22%}
+.glass{position:relative;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-radius:16px;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.12)),0 18px 40px -16px rgba(11,93,68,.25)}
+.rim::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:var(--iri);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.8}
+.spin::after{animation:spin 9s linear infinite}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--mut);max-width:64ch;margin-top:10px}
+.small{font-size:13px;color:var(--mut)}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--btn);color:var(--btnInk);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 0 2px light-dark(rgba(201,131,79,.35),rgba(224,165,113,.3))}
+button.ghost,.btn.ghost{background:var(--g1);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button.mini{min-height:36px;padding:0 12px;font-size:13px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid var(--em);outline-offset:2px}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--g1);color:var(--ink)}
+textarea{min-height:84px}
+input[type=range]{width:100%;accent-color:var(--em);height:44px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.mark{display:grid;grid-template-columns:1fr 1fr;width:24px;height:24px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--g1)}
+.mark i:nth-child(1){background:var(--blu)}.mark i:nth-child(2){background:var(--red)}.mark i:nth-child(3){background:var(--grn)}.mark i:nth-child(4){background:var(--yel)}
+.hub{font:600 13px Manrope,sans-serif;color:var(--em);text-decoration:none;padding:6px 10px;border-radius:999px;background:var(--g1)}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;flex:1;padding:4px;border-radius:14px}
+@media(max-width:700px){nav.scroll{flex-basis:100%}}
+nav a{flex:none;color:var(--mut);text-decoration:none;font-weight:700;padding:10px 13px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{color:var(--ink);background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
+.mode{font-size:13px;color:var(--mut);padding:0 max(5vw,16px) 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:9}
+.toast.on{opacity:1}
+</style>
+<div class="iri" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+<div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Rangefinder</div>
+<a class="hub" id="hublink" href="https://zpanda20.github.io/" hidden>← Panda Hub</a>
+<nav class="scroll glass" aria-label="Sections">
+<a href="#profile" data-v="profile">My range</a>
+<a href="#take" data-v="take">Take the test</a>
+<a href="#checkin" data-v="checkin">Check in</a>
+<a href="#rate" data-v="rate">Rate a teammate</a>
+<a href="#team" data-v="team">Team</a>
+</nav>
+</header>
+<p class="mode" id="mode">Loading…</p>
+
+<style>
+.first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.mapcol{display:flex;flex-direction:column}
+.fig{position:relative;min-height:440px;flex:1;border-radius:18px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:700 13px Manrope,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.fig .q{opacity:.2}.fig .ql{font:800 15px "Bricolage Grotesque",sans-serif}.fig .ax{stroke:var(--mut);stroke-width:1;opacity:.5}
+.fig .axl{fill:var(--mut);font-weight:600}.fig .hull{fill:var(--ink);fill-opacity:.08;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.fig .pt{stroke:var(--panel);stroke-width:2.5}.fig .ci{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.55}.fig .peer{fill:var(--ink);stroke:var(--panel);stroke-width:2}
+.fig .arr{stroke:var(--ink);stroke-width:2;fill:none;opacity:.7}
+.side{display:flex;flex-direction:column;gap:22px}
+.chips{display:grid;gap:6px;margin-top:10px}
+.chip{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
+.chip .en{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+.c-red{background:var(--red)}.c-yel{background:var(--yel)}.c-grn{background:var(--grn)}.c-blu{background:var(--blu)}
+.ins{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.tag{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px 28px;margin-top:14px}
+.strip{padding:16px 18px}
+.strip .sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.strip .sh span{font-size:13px;color:var(--mut);white-space:nowrap}
+.poles{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.track{position:relative;height:34px;margin-top:4px;border-radius:9px;background:light-dark(rgba(16,48,42,.06),rgba(255,255,255,.06))}
+.track .band2{position:absolute;top:8px;bottom:8px;border-radius:6px;background:color-mix(in srgb,var(--em) 30%,transparent)}
+.track .tk{position:absolute;top:6px;bottom:6px;width:2px;margin-left:-1px;background:var(--ink);opacity:.5}
+.track .home{position:absolute;top:2px;bottom:2px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.track .cd{position:absolute;bottom:3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;border:1.5px solid var(--ink);opacity:.6}
+.track .pd{position:absolute;top:-5px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);background:var(--blu);border:2px solid var(--bg)}
+.track .myr{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid var(--cu);background:transparent}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.strip .note{font-size:13px;color:var(--mut)}
+.myread{font-size:14px;margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--cu) 12%,transparent)}
+.chp{margin-top:12px;padding:14px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:10px}
+.chp ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:2px}
+.chp .sit{font-weight:700;font-size:14px;margin-top:4px}
+.lg-home{width:4px;height:14px;background:var(--ink);border-radius:2px}.lg-band{width:22px;height:10px;border-radius:4px;background:color-mix(in srgb,var(--em) 30%,transparent)}
+.lg-ci{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}.lg-pd{width:9px;height:9px;transform:rotate(45deg);background:var(--blu)}.lg-my{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--cu)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.pane{padding:20px 22px}
+.mrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow .bar{height:12px;border-radius:6px;background:light-dark(rgba(16,48,42,.07),rgba(255,255,255,.07));overflow:hidden}
+.mrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--em),var(--cu))}
+.mrow .v{font-size:13px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.tier{font-size:13px;color:var(--mut);display:block}
+.flag{color:var(--red);font-weight:700}
+.card ul{margin:12px 0 16px;padding-left:18px;display:grid;gap:8px}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details p{max-width:70ch;margin-top:8px;color:var(--mut)}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}
+.checks label{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:600;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--em)}
+.codebox{font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;min-height:96px}
+.field{display:grid;gap:6px;max-width:420px}.field span{font-size:13px;font-weight:700;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:13px;color:var(--mut)}
+.prog .pb{flex:1;height:6px;border-radius:3px;background:light-dark(rgba(16,48,42,.08),rgba(255,255,255,.08));overflow:hidden}
+.prog .pb i{display:block;height:100%;background:var(--sc,var(--em))}
+.shead{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--sc,var(--em)) 18%,var(--g1)),var(--g2))}
+.stile{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;box-shadow:inset 0 -4px 0 rgb(0 0 0/.12),0 8px 18px rgba(11,93,68,.2)}
+.stile svg{width:34px;height:34px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ssub{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+@media(max-width:600px){.shead{padding:14px;gap:14px}.stile{width:52px;height:52px;border-radius:13px}.stile svg{width:28px;height:28px}}
+.snote{max-width:70ch;margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--sc,var(--em)) 12%,var(--g1));font-size:15px}
+.skipq{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:14px;font-weight:700;cursor:pointer}
+.skipq input{width:20px;height:20px;accent-color:var(--sc,var(--em))}
+.enq{margin-top:26px}
+.items{display:grid;gap:4px;margin-top:22px;max-width:900px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"lo dots hi";gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .lo{grid-area:lo;text-align:right}.item .hi{grid-area:hi}.item .dots{grid-area:dots}
+.dots{display:flex;align-items:center}
+.dot{width:40px;height:44px;display:grid;place-items:center;cursor:pointer}
+.dot input,.md input{position:absolute;opacity:0;width:1px;height:1px}
+.dot span{display:block;border-radius:50%;border:2px solid var(--mut);transition:transform .12s;background:var(--g1)}
+.dot.s3 span{width:30px;height:30px}.dot.s2 span{width:24px;height:24px}.dot.s1 span{width:19px;height:19px}.dot.s0 span{width:15px;height:15px}
+.dot input:checked+span{background:var(--sc,var(--em));border-color:var(--sc,var(--em));transform:scale(1.08)}
+.dot:hover span{border-color:var(--ink)}
+@media(max-width:640px){.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"lo hi" "dots dots";gap:6px 12px}.item .lo{text-align:left;font-size:15px}.item .hi{text-align:right;font-size:15px}.dots{justify-content:space-between}.dot{width:auto;flex:1}}
+.navb{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}
+.navb .cnt{font-size:13px;color:var(--mut);margin-right:auto}
+.left{position:sticky;top:0;z-index:2;padding:10px 14px;margin-top:14px;font-weight:800;border-radius:12px}
+.mots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.mot{padding:16px;display:grid;gap:12px;align-content:start}
+.mot small{color:var(--mut);font-size:13px}.mot p{font-size:15px;color:var(--mut);margin-top:4px}
+.stepr{display:flex;align-items:center;gap:10px}
+.stepr button{width:44px;padding:0;justify-content:center;font-size:20px}
+.stepr output{font:800 24px "Bricolage Grotesque",sans-serif;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.met>span{font-size:13px;color:var(--mut)}
+.mdots{display:flex;gap:6px;margin-top:4px}
+.md{position:relative;cursor:pointer}
+.md span{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;background:var(--g1)}
+.md input:checked+span{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+.sits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sits label{position:relative}.sits input{position:absolute;opacity:0}
+.sits span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);font-weight:700;cursor:pointer;background:var(--g1)}
+.sits input:checked+span{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;max-width:560px;margin-top:10px}
+.days i{aspect-ratio:1;border-radius:5px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.days i.on{background:var(--btn);color:var(--btnInk)}
+.log{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;max-width:900px}
+.log li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
+.log li .sw{margin-top:5px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:14px}
+.people button{justify-content:space-between;width:100%}
+.members{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.member{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+.member button{min-height:32px;padding:0 10px;font-size:13px}
+.tstrip{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:8px}
+.tstrip .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstrip .track{height:22px;margin:0}.tstrip .track .band2{top:5px;bottom:5px}
+.tips{display:grid;gap:10px;margin-top:12px}
+.tip{padding:12px 14px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
+.advice{white-space:pre-wrap;margin-top:12px;padding:16px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line);max-width:80ch}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const SITE=!(window.claude&&window.claude.use);
+const SITS=[
+ {n:'Normal day',sn:'Normal day',q:'On an ordinary working or study day',c:'var(--grn)',t:'var(--grn)',k:'#fff',ic:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'},
+ {n:'Deadline crunch',sn:'Crunch',q:'When a deadline is close and things are behind',c:'var(--red)',t:'var(--red)',k:'#fff',ic:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5 20 5"/>'},
+ {n:'Disagreement',sn:'Disagreement',q:'When someone challenges my idea or plan in front of the group',note:'This is about someone pushing back on an idea or plan, the kind of disagreement that happens in a good meeting. It is not about a personal falling-out or someone having a go at you as a person.',c:'var(--yel)',t:'var(--yel)',k:'#15171c',ic:'<path d="M3 4h11v8H8l-3 3v-3H3z"/><path d="M14 9h7v8h-2v3l-3-3h-6v-3"/>'},
+ {n:'New, unclear project',sn:'New project',q:'When a project is new and nobody knows exactly what to do',c:'var(--blu)',t:'var(--blu)',k:'#fff',ic:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'},
+ {n:'Leading a group',sn:'Leading',q:'When leading the group',c:'var(--red)',t:'linear-gradient(135deg,var(--red),var(--yel))',k:'#fff',ic:'<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>'}];
+const DRV={c:'var(--em)',t:'var(--iri)',k:'#fff',ic:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#fff"/>'};
+const DIMS=[
+ {n:'Pace',lo:'Considered',hi:'Driving'},
+ {n:'Focus',lo:'Task',hi:'People'},
+ {n:'Structure',lo:'Flexible',hi:'Planned'},
+ {n:'Thinking',lo:'Practical',hi:'Big picture'},
+ {n:'Composure',lo:'Expressive',hi:'Even'}];
+const ITEMS=[
+ [0,'wait, listen and let others go first','speak up early and push things forward'],
+ [0,'take time before committing','decide fast and adjust later'],
+ [0,'wait for things to come together','step in when things stall'],
+ [1,'look at the facts first','look at how people will react first'],
+ [1,'be blunt if it gets the job done','soften things to keep people on board'],
+ [1,'hit the goal, even if not everyone is on board','get everyone on board, even if it slows us down'],
+ [2,'improvise and work it out along the way','make a plan and stick to it'],
+ [2,'keep options open as long as possible','like decisions locked in'],
+ [2,'work when it feels urgent','start early and spread the work out'],
+ [3,'use proven methods','chase new ideas'],
+ [3,'focus on the details','focus on the big picture'],
+ [3,'think about the next step','think about the long term'],
+ [4,'react openly in the moment','stay even and react later'],
+ [4,'show stress openly','keep stress private'],
+ [4,'go over what went wrong','reset and go again']];
+const NI=ITEMS.length,CI=[0,3,6,10,12],VER=4;
+const MOTS=[
+ {n:'Knowledge',o:'Theoretical',d:'Learning, understanding how things work, getting to the truth.',h:'learning something real'},
+ {n:'Return',o:'Utilitarian',d:'Practical results, efficiency and a good return on time and money.',h:'a practical, measurable return on the effort'},
+ {n:'Experience',o:'Aesthetic',d:'Form, harmony and doing things beautifully, with room for self-expression.',h:'work that is well crafted and lets me express myself'},
+ {n:'Helping',o:'Social',d:'Helping others and improving their situation, without needing anything back.',h:'knowing the work genuinely helps someone'},
+ {n:'Influence',o:'Individualistic',d:'Influence, recognition and control over your own path.',h:'influence and ownership over where things go'},
+ {n:'Principles',o:'Traditional',d:'Working by a clear set of principles, rules or beliefs.',h:'working within principles I believe in'}];
+const COL={red:'Red',yel:'Yellow',grn:'Green',blu:'Blue'};
+const SAMPLE=[[62,58,55,70,60],[85,30,68,55,42],[70,40,50,60,35],[44,62,30,82,58],[78,48,72,74,64]];
+const SAMPLE_EN=[3,5,2,5,4],SAMPLE_CI=[[70,52],[80,35],[55,66],[48,60]];
+const PRESS=[['more cautious','more decisive, maybe impatient'],['more blunt and task-first','more focused on keeping people together'],['more improvised','more controlling of the plan'],['deeper into the details','more big-picture'],['more openly stressed','more even']];
+const EN_UP=['Ordinary days suit me fine.','Deadline crunches energise me: put me on the final push.','Debating ideas energises me: bring me your challenges.','New, unclear projects energise me: give me the blank page.',"Leading energises me: I'm happy to take the lead."];
+const EN_DN=['Routine days drain me: I do best with some variety.','Deadline crunches drain me: plan ahead with me so we avoid last-minute rushes.','Having my ideas challenged drains me: give me a moment before I respond.','Unclear projects drain me: give me a rough plan or first step to start from.',"Leading drains me: I'd rather share or rotate the lead."];
+const CLASH=['agree how fast decisions get made, and give the slower decider a heads-up before meetings','split the roles: one owns the result, the other owns buy-in, and say out loud which hat you are wearing','agree up front which decisions are fixed and which stay open','pair them on purpose: one sets the direction, the other turns it into next steps'];
+const GAP=[['Nobody naturally slows things down: build in a pause before big decisions.','Nobody pushes hard for pace: name someone to chase decisions and deadlines.'],['Nobody puts the task first: agree clear goals and who checks the results.','Nobody naturally checks how people feel: make a quick check-in part of meetings.'],['Nobody is comfortable improvising: plan for change and decide who can adapt the plan.','Nobody naturally plans: agree a simple plan and deadlines at the start.'],['Nobody naturally owns the details: give someone the checklist.','Nobody naturally thinks long-term: set aside time to talk about where this is going.'],['Nobody shows reactions openly: ask for honest reactions directly, people may be holding back.','Nobody stays even under pressure: agree how you will handle stressful moments before they happen.']];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const r0=n=>Math.round(n);
+const num=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
+const colour=(p,f)=>p>=50?(f<50?'red':'yel'):(f>=50?'grn':'blu');
+const enTxt=v=>typeof v!=='number'?'':v>=5?'Energising':v<=1?'Draining':v===4?'Mildly energising':v===2?'Mildly draining':'Energy neutral';
+const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
+const newDraft=()=>({v:VER,ans:SITS.map(()=>ITEMS.map(()=>null)),skip:SITS.map(()=>false),en:SITS.map(()=>null),pts:MOTS.map(()=>0),met:MOTS.map(()=>null),step:0});
+const okRes=r=>!!(r&&r.v===VER&&Array.isArray(r.ans));
+const okDraft=d=>!!(d&&d.v===VER&&Array.isArray(d.ans)&&Array.isArray(d.skip)&&Array.isArray(d.en));
+const stepDone=d=>d.skip[d.step]||(d.ans[d.step].every(x=>x!==null)&&d.en[d.step]!==null);
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const emptyRt=()=>({target:null,targetName:'',normal:ITEMS.map(()=>null),crunch:ITEMS.map(()=>null)});
+
+const st={view:'profile',db:null,user:null,me:null,tried:SITE,dl:null,ask:null,
+ res:LS.get('rf.res'),draft:LS.get('rf.draft'),cis:LS.get('rf.cis')||[],people:[],ratings:[],profiles:[],names:{},joined:false,shared:false,
+ team:LS.get('rf.team')||[],recv:LS.get('rf.recv')||[],myName:LS.get('rf.name')||'',
+ opts:Object.assign({scores:true,energy:true,mot:true,card:true,ch:true,notes:false,met:false},LS.get('rf.shareopts')||{}),
+ openCh:null,code:'',rcode:'',advice:'',asking:false,
+ ci:{sit:null,vals:[null,null,null,null,null],en:null,note:''},rt:emptyRt()};
+
+function scores(ans,skip){return SITS.map((_,s)=>skip&&skip[s]?null:DIMS.map((_,d)=>{let t=0,n=0;ITEMS.forEach((it,i)=>{const v=ans[s][i];if(it[0]===d&&typeof v==='number'){t+=v/6*100;n++}});return n?t/n:50}))}
+const live=S=>S.map((r,i)=>r?{r,i}:null).filter(Boolean);
+const mine=()=>okRes(st.res)?scores(st.res.ans,st.res.skip):null;
+function itemScores(arr){return DIMS.map((_,d)=>{let t=0,n=0;ITEMS.forEach((it,i)=>{const v=arr&&arr[i];if(it[0]===d&&num(v,0,6)){t+=v/6*100;n++}});return n?t/n:null})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function hull(p){const a=p.slice().sort((u,v)=>u.x-v.x||u.y-v.y);if(a.length<3)return a;const cr=(o,u,v)=>(u.x-o.x)*(v.y-o.y)-(u.y-o.y)*(v.x-o.x);const lo=[],up=[];for(const q of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of a.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+const ansTxt=(i,v)=>v===3?'a bit of both':v<3?ITEMS[i][1]+' ('+['strongly','clearly','slightly'][v]+')':ITEMS[i][2]+' ('+['slightly','clearly','strongly'][v-4]+')';
+
+/* ---------- map drawing ---------- */
+function frame(W,H){
+ const m=W<520?{l:24,r:24,t:28,b:28}:{l:34,r:34,t:32,b:32};
+ const X=v=>m.l+v/100*(W-m.l-m.r),Y=v=>m.t+v/100*(H-m.t-m.b),cx=X(50),cy=Y(50);
+ let h='';
+ [['blu',m.l,m.t,cx-m.l,cy-m.t],['red',cx,m.t,W-m.r-cx,cy-m.t],['grn',m.l,cy,cx-m.l,H-m.b-cy],['yel',cx,cy,W-m.r-cx,H-m.b-cy]].forEach(q=>{h+=`<rect class="q" x="${q[1]}" y="${q[2]}" width="${q[3]}" height="${q[4]}" style="fill:var(--${q[0]})"/>`});
+ h+=`<text class="ql" x="${m.l+10}" y="${m.t+20}">Blue</text><text class="ql" x="${W-m.r-10}" y="${m.t+20}" text-anchor="end">Red</text><text class="ql" x="${m.l+10}" y="${H-m.b-10}">Green</text><text class="ql" x="${W-m.r-10}" y="${H-m.b-10}" text-anchor="end">Yellow</text>`;
+ h+=`<line class="ax" x1="${cx}" y1="${m.t}" x2="${cx}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" y1="${cy}" x2="${W-m.r}" y2="${cy}"/>`;
+ h+=`<text class="axl" x="${cx}" y="${m.t-10}" text-anchor="middle">Task focus</text><text class="axl" x="${cx}" y="${H-m.b+20}" text-anchor="middle">People focus</text>`;
+ h+=`<text class="axl" transform="translate(${m.l-10} ${cy}) rotate(-90)" text-anchor="middle">Considered pace</text><text class="axl" transform="translate(${W-m.r+10} ${cy}) rotate(90)" text-anchor="middle">Driving pace</text>`;
+ return{h,X,Y,m};
+}
+function placeLabels(lab,W,H,m){lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)for(let j=0;j<i;j++){if(Math.abs(lab[i].x-lab[j].x)<130&&lab[i].y-lab[j].y<17)lab[i].y=lab[j].y+17}return lab.map(l=>`<text x="${l.x.toFixed(1)}" y="${Math.min(l.y,H-m.b-4).toFixed(1)}" text-anchor="${l.a}">${esc(l.t)}</text>`).join('')}
+function mapMarkup(S,C,P,W,H){
+ const{h:base,X,Y,m}=frame(W,H);let h=base;
+ const pts=live(S).map(({r,i})=>({x:X(r[0]),y:Y(r[1]),i,c:colour(r[0],r[1])}));
+ const hl=hull(pts);
+ if(hl.length>2)h+=`<polygon class="hull" points="${hl.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}"/>`;
+ else if(hl.length===2)h+=`<line class="hull" x1="${hl[0].x}" y1="${hl[0].y}" x2="${hl[1].x}" y2="${hl[1].y}"/>`;
+ (C||[]).forEach(c=>{h+=`<circle class="ci" cx="${X(c[0]).toFixed(1)}" cy="${Y(c[1]).toFixed(1)}" r="5"/>`});
+ if(P){const px=X(P[0]),py=Y(P[1]);h+=`<rect class="peer" x="${px-7}" y="${py-7}" width="14" height="14" transform="rotate(45 ${px} ${py})"/>`}
+ pts.forEach(p=>{h+=`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.i===0?11:8}" style="fill:var(--${p.c})"/>`});
+ h+=placeLabels(pts.map(p=>{const right=p.x<W-m.r-120;return{x:right?p.x+15:p.x-15,y:p.y+4,a:right?'start':'end',t:SITS[p.i].sn+(p.i===0?' (baseline)':'')}}),W,H,m);
+ return h;
+}
+function teamMarkup(M,W,H){
+ const{h:base,X,Y,m}=frame(W,H);let h=base+'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>';
+ const pts=[];
+ M.forEach(x=>{const S=x.p.S;if(!S||!S[0])return;const a={x:X(S[0][0]),y:Y(S[0][1])};
+  if(S[1]){const b={x:X(S[1][0]),y:Y(S[1][1])};if(Math.hypot(b.x-a.x,b.y-a.y)>16)h+=`<line class="arr" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" marker-end="url(#ah)"/>`}
+  pts.push({...a,c:colour(S[0][0],S[0][1]),n:x.name})});
+ pts.forEach(p=>{h+=`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10" style="fill:var(--${p.c})"/>`});
+ h+=placeLabels(pts.map(p=>{const right=p.x<W-m.r-120;return{x:right?p.x+14:p.x-14,y:p.y+4,a:right?'start':'end',t:p.n}}),W,H,m);
+ return h;
+}
+function drawFig(svg){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!svg._draw)return;svg.innerHTML=svg._draw(W,H)}
+const figRO=new ResizeObserver(es=>es.forEach(e=>drawFig(e.target)));
+
+/* ---------- reading the results ---------- */
+const effBase=(S,r)=>S[0].map((v,d)=>r&&r.ch&&r.ch[d]&&num(r.ch[d].v,0,100)?r.ch[d].v:v);
+function insights(S){
+ const out=[],home=S[0],sh=[];
+ live(S).forEach(({r,i})=>{if(i)for(let d=0;d<5;d++)sh.push({s:i,d,dl:r[d]-home[d]})});
+ if(!sh.length)return['Rate at least one situation besides your normal day to see shifts.'];
+ sh.sort((a,b)=>Math.abs(b.dl)-Math.abs(a.dl));
+ const big=sh.filter(x=>Math.abs(x.dl)>=15).slice(0,3);
+ big.forEach(x=>out.push(`<b>${SITS[x.s].n}:</b> ${DIMS[x.d].n.toLowerCase()} moves ${r0(Math.abs(x.dl))} points toward ${(x.dl>0?DIMS[x.d].hi:DIMS[x.d].lo).toLowerCase()}.`));
+ if(!big.length)out.push(`You stay fairly consistent: no situation moves a trait more than ${r0(Math.abs(sh[0].dl))} points from your normal day.`);
+ const w=DIMS.map((_,d)=>{const v=live(S).map(x=>x.r[d]);return Math.max(...v)-Math.min(...v)});
+ const hi=w.indexOf(Math.max(...w)),lo=w.indexOf(Math.min(...w));
+ out.push(`<b>Widest range:</b> ${DIMS[hi].n} (${r0(w[hi])} points). <b>Narrowest:</b> ${DIMS[lo].n} (${r0(w[lo])}), the most predictable part of you.`);
+ const sk=S.map((r,i)=>r?null:SITS[i].n).filter(Boolean);
+ if(sk.length)out.push(`Not rated: ${sk.join(', ')}.`);
+ return out;
+}
+function manual(S,r){
+ const h=effBase(S,r),c=S[1],L=[];
+ L.push(h[0]>=60?'I move fast and decide early. If you need me to slow down, tell me why.':h[0]<=40?'I like time to think before I commit. Send things ahead of a meeting when you can.':'I can push from the front or hang back, depending on what the moment needs.');
+ L.push(h[1]<=40?'Give me the facts and the bottom line. Direct feedback is fine with me.':h[1]>=60?'I care how people feel about a decision. Bring me in on the people side early.':'I weigh the logic and the people side about equally.');
+ L.push(h[2]>=60?'I work best with a clear plan and deadlines. Last-minute changes cost me energy.':h[2]<=40?"I'm comfortable improvising. Tell me when something needs to be settled.":'I like some structure but can flex when plans change.');
+ L.push(h[3]>=60?"I'm drawn to the big picture. Pair me with someone who tracks the details.":h[3]<=40?'I keep things practical. Give me the concrete next step.':'I can switch between the details and the big picture.');
+ if(c){const dl=DIMS.map((_,d)=>c[d]-S[0][d]),ab=dl.map(Math.abs),i=ab.indexOf(Math.max(...ab));
+  L.push(ab[i]>=12?`Under deadline pressure I get ${PRESS[i][dl[i]>0?1:0]}.`:"Deadline pressure doesn't change my style much.")}
+ if(Math.min(c?c[4]:100,h[4])<=40)L.push('When things go wrong, I react openly. Give me a moment before we jump to solutions.');
+ if(r&&Array.isArray(r.en)){const E=r.en.map((v,k)=>typeof v==='number'&&S[k]?{v,k}:null).filter(Boolean);
+  if(E.length){const up=E.reduce((a,b)=>b.v>a.v?b:a),dn=E.reduce((a,b)=>b.v<a.v?b:a);
+   if(up.v>=5)L.push(EN_UP[up.k]);if(dn.v<=1&&dn.k!==up.k)L.push(EN_DN[dn.k])}}
+ if(r&&r.pts){const o=r.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]);
+  L.push(`What keeps me engaged: ${MOTS[o[0][1]].h}, and ${MOTS[o[1][1]].h}.`);
+  L.push(`What doesn't move me much: ${MOTS[o[5][1]].n.toLowerCase()}.`);
+  const g=r.pts.map((v,k)=>v>=6&&r.met&&r.met[k]<=2?MOTS[k].n.toLowerCase():null).filter(Boolean);
+  if(g.length)L.push(`Missing for me right now: ${g.join(' and ')}.`)}
+ return L;
+}
+function peerAgg(){
+ const rs=[];
+ if(st.me)st.ratings.forEach(r=>{if(r.rater!==st.me&&r.targets&&r.targets[st.me]){const x=r.targets[st.me];if(Array.isArray(x.normal)&&x.normal.length===NI)rs.push({from:(st.names[r.rater]&&st.names[r.rater].name)||'A teammate',normal:x.normal,crunch:x.crunch})}});
+ st.recv.forEach(x=>rs.push(x));
+ if(!rs.length)return null;
+ const avg=k=>{const per=rs.map(x=>itemScores(x[k]));return DIMS.map((_,d)=>{const v=per.map(p=>p[d]).filter(n=>n!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})};
+ return{n:rs.length,from:rs.map(x=>x.from),normal:avg('normal'),crunch:avg('crunch')};
+}
+
+/* ---------- share codes ---------- */
+const b64u={enc(bytes){let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const s=atob(str);return Uint8Array.from(s,c=>c.charCodeAt(0))}};
+async function encodeCode(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));
+ if(window.CompressionStream){try{const out=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'RF1z.'+b64u.enc(out)}catch(e){}}
+ return 'RF1.'+b64u.enc(bytes)}
+async function decodeCode(code){const m=code.match(/^RF1(z?)\.([A-Za-z0-9_-]+)$/);if(!m)return null;let bytes=b64u.dec(m[2]);
+ if(m[1]){if(!window.DecompressionStream)throw new Error('old');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+ return JSON.parse(new TextDecoder().decode(bytes))}
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+function cleanProfile(x){
+ if(!x||x.t!=='p'||typeof x.n!=='string')return null;
+ const p={t:'p',n:str(x.n,40).trim()||'Someone',at:num(x.at,0,1e14)?x.at:0};
+ if(Array.isArray(x.S)&&x.S.length===5)p.S=x.S.map(r=>Array.isArray(r)&&r.length===5&&r.every(v=>num(v,0,100))?r.slice():null);
+ if(p.S&&!p.S[0])delete p.S;
+ if(Array.isArray(x.en)&&x.en.length===5)p.en=x.en.map(v=>num(v,0,6)?v:null);
+ if(Array.isArray(x.pts)&&x.pts.length===6&&x.pts.every(v=>num(v,0,12)))p.pts=x.pts.slice();
+ if(Array.isArray(x.met)&&x.met.length===6&&x.met.every(v=>num(v,1,5)))p.met=x.met.slice();
+ if(Array.isArray(x.card))p.card=x.card.slice(0,16).map(l=>str(l,300)).filter(Boolean);
+ if(x.ch&&typeof x.ch==='object'){p.ch={};for(let d=0;d<5;d++){const c=x.ch[d];if(c&&num(c.v,0,100))p.ch[d]={v:c.v,why:str(c.why,300)}}}
+ if(Array.isArray(x.notes))p.notes=x.notes.slice(0,40).map(n=>({at:num(n&&n.at,0,1e14)?n.at:0,sit:num(n&&n.sit,0,5)?n.sit:5,note:str(n&&n.note,200)})).filter(n=>n.note);
+ return p;
+}
+function cleanRating(x){
+ const ok=a=>Array.isArray(a)&&a.length===NI&&a.every(v=>num(v,0,6));
+ if(!x||x.t!=='r'||!ok(x.normal)||!ok(x.crunch))return null;
+ return{from:str(x.from,40).trim()||'A teammate',to:str(x.to,40),normal:x.normal.slice(),crunch:x.crunch.slice(),at:num(x.at,0,1e14)?x.at:Date.now()};
+}
+function myProfile(){
+ const r=st.res,S=mine(),o=st.opts,p={t:'p',v:VER,n:st.myName.trim()||'Me',at:r.at};
+ if(o.scores)p.S=S.map(row=>row?row.map(r0):null);
+ if(o.energy)p.en=(r.en||[]).map(v=>typeof v==='number'?v:null);
+ if(o.mot){p.pts=r.pts.slice();if(o.met)p.met=r.met.slice()}
+ if(o.card)p.card=manual(S,r);
+ if(o.ch&&r.ch)p.ch=JSON.parse(JSON.stringify(r.ch));
+ if(o.notes)p.notes=st.cis.filter(c=>c.note).map(c=>({at:c.at,sit:c.sit,note:c.note}));
+ return p;
+}
+async function importCodes(text){
+ const codes=(text.match(/RF1z?\.[A-Za-z0-9_-]{16,}/g)||[]);let np=0,nr=0,bad=0;
+ for(const c of codes){let x=null;try{x=await decodeCode(c)}catch(e){bad++;continue}
+  const p=cleanProfile(x),r=p?null:cleanRating(x);
+  if(p){st.team=st.team.filter(t=>!(t.n===p.n&&t.at===p.at));st.team.push(p);np++}
+  else if(r){st.recv=st.recv.filter(t=>!(t.from===r.from&&t.at===r.at));st.recv.push(r);nr++}
+  else bad++}
+ LS.set('rf.team',st.team);LS.set('rf.recv',st.recv);
+ return{np,nr,bad,found:codes.length};
+}
+
+/* ---------- views ---------- */
+function vProfile(){
+ const has=okRes(st.res),S=has?mine():SAMPLE,ag=has?peerAgg():null,old=!has&&!!st.res,r=st.res;
+ const cols=S.map(x=>x?colour(x[0],x[1]):null),EN=has?(r.en||[]):SAMPLE_EN,CH=has&&r.ch?r.ch:{};
+ const top=`<section class="band"><div class="wrap first">
+ <div class="mapcol"><div class="fig glass rim spin"><svg id="map" role="img" aria-label="Quadrant map of behaviour by situation"></svg></div>${has?'':`<p class="tag">${old?'The questions were improved since you took the test, so your old answers no longer line up. This is a sample profile until you retake it.':'Example profile with sample answers, not real data.'}</p>`}</div>
+ <div class="side">
+  <div><h1>${has?'Your range':'Find your range, not your box'}</h1>
+  <p class="lead">${has?`Taken ${esc(new Date(r.at).toLocaleDateString())}. Each dot is how you work in one situation; the shape is your territory. Normal day is your baseline: an ordinary working or study day.`:'Map how you work across five situations, what drives you, and how teammates see you. About 25 minutes.'}</p></div>
+  <div><h3>Colour and energy by situation</h3><div class="chips">${S.map((x,i)=>`<div class="chip"><i class="sw ${x?'c-'+cols[i]:''}" style="${x?'':'border:1.5px dashed var(--mut)'}"></i><span>${SITS[i].n}${x&&typeof EN[i]==='number'?`<span class="en">${enTxt(EN[i])}</span>`:''}</span><b>${x?COL[cols[i]]:'<span class="small">Not rated</span>'}</b></div>`).join('')}</div></div>
+  <div><h3>Biggest shifts</h3><ul class="ins">${insights(S).map(t=>`<li>${t}</li>`).join('')}</ul></div>
+  <div class="acts">${has?'<a class="btn" href="#checkin">Check in now</a><a class="btn ghost" href="#team">Team</a><button class="ghost" data-act="toexp">Share or export</button><button class="ghost" data-act="retake">Retake</button>':old?'<button data-act="retake">Retake the test</button><a class="btn ghost" href="#rate">Rate a teammate</a>':'<a class="btn" href="#take">Start the test</a><a class="btn ghost" href="#rate">Rate a teammate</a>'}</div>
+ </div></div></section>`;
+ const strips=`<section class="band"><div class="wrap"><h2>Trait ranges</h2><p class="lead">How far each trait stretches across the situations.${has?' If a score doesn\'t sound like you, tap "That\'s not me" to see what produced it and add your own read.':''}</p>
+ <div class="legend"><span><i class="lg-home"></i>Normal day (baseline)</span><span><i class="lg-band"></i>Range across situations</span><span><i class="lg-ci"></i>Check-ins</span>${ag?'<span><i class="lg-pd"></i>How teammates see you</span>':''}${Object.keys(CH).length?'<span><i class="lg-my"></i>Your own read</span>':''}</div>
+ <div class="strips">${DIMS.map((dm,d)=>{const L=live(S),v=L.map(x=>x.r[d]),mn=Math.min(...v),mx=Math.max(...v),ch=CH[d];
+  const cis=has?st.cis.filter(c=>Array.isArray(c.vals)&&typeof c.vals[d]==='number'):[];
+  return `<div class="strip glass"><div class="sh"><h3>${dm.n}</h3><span>${r0(mn)}–${r0(mx)}</span></div><div class="poles"><span>${dm.lo}</span><span>${dm.hi}</span></div>
+  <div class="track"><i class="band2" style="left:${mn}%;width:${Math.max(mx-mn,1)}%"></i>${L.map(x=>x.i?`<i class="tk" style="left:${x.r[d]}%" title="${SITS[x.i].n}"></i>`:'').join('')}<i class="home" style="left:${S[0][d]}%" title="Normal day"></i>${cis.map(c=>`<i class="cd" style="left:${c.vals[d]}%"></i>`).join('')}${ag&&ag.normal[d]!==null?`<i class="pd" style="left:${ag.normal[d]}%" title="Teammates"></i>`:''}${ch?`<i class="myr" style="left:${ch.v}%" title="Your own read"></i>`:''}</div>
+  <div class="sfoot"><p class="note">Lowest: ${SITS[L[v.indexOf(mn)].i].n}. Highest: ${SITS[L[v.indexOf(mx)].i].n}.</p>${has?`<button class="ghost mini" data-act="chopen" data-d="${d}">${ch?'Edit your read':"That's not me"}</button>`:''}</div>
+  ${ch?`<p class="myread"><b>Your read:</b> ${r0(ch.v)} on a normal day (measured ${r0(S[0][d])}).${ch.why?' '+esc(ch.why):''}</p>`:''}
+  ${has&&st.openCh===d?chPanel(S,d):''}</div>`}).join('')}</div></div></section>`;
+ if(!has)return top+strips+about();
+ const o=r.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]);
+ const mot=`<section class="band"><div class="wrap split"><div class="pane glass"><h2>What drives you</h2><p class="lead">Your 30 points, with how well each is met right now.</p>
+ ${o.map(([v,k],j)=>`<div class="mrow"><div><b>${MOTS[k].n}</b><span class="tier">${j<2?'Primary':j<4?'Situational':'Indifferent'} · ${MOTS[k].o}</span></div><div class="bar"><i style="width:${Math.min(v/12*100,100)}%"></i></div><div class="v">${v} pts · met ${r.met[k]}/5${v>=6&&r.met[k]<=2?' <span class="flag">gap</span>':''}</div></div>`).join('')}</div>
+ <div class="pane glass rim card"><h2>How to work with me</h2><ul id="man">${manual(S,r).map(l=>`<li>${l}</li>`).join('')}</ul>${Object.keys(CH).length?'<p class="small" style="margin-bottom:12px">Uses your own read where you challenged a score.</p>':''}<button data-act="copy">Copy card</button></div></div></section>`;
+ return top+strips+mot+peers(S,ag)+shareBand()+exportBand()+about();
+}
+function chPanel(S,d){
+ const r=st.res,cur=r.ch&&r.ch[d]?r.ch[d]:null,val=r0(cur?cur.v:S[0][d]),idx=ITEMS.map((it,i)=>it[0]===d?i:-1).filter(i=>i>=0);
+ return `<div class="chp"><b>What produced this score</b>${live(S).map(({r:row,i})=>`<div><p class="sit">${SITS[i].n}: ${r0(row[d])}</p><ul>${idx.map(k=>`<li>${esc(ansTxt(k,r.ans[i][k]))}</li>`).join('')}</ul></div>`).join('')}
+ <label for="chv"><b>Where I really sit on a normal day: <span id="chvl">${val} (${val<50?DIMS[d].lo:DIMS[d].hi})</span></b></label>
+ <div class="poles"><span>${DIMS[d].lo}</span><span>${DIMS[d].hi}</span></div><input type="range" id="chv" min="0" max="100" value="${val}" data-d="${d}">
+ <label for="chwhy" class="small">Why? (optional, included in your share code if you choose)</label><textarea id="chwhy" maxlength="300">${esc(cur&&cur.why||'')}</textarea>
+ <div class="acts"><button class="mini" data-act="chsave" data-d="${d}">Save my read</button>${cur?`<button class="ghost mini" data-act="chdel" data-d="${d}">Remove my read</button>`:''}<button class="ghost mini" data-act="chclose">Cancel</button></div></div>`;
+}
+function peers(S,ag){
+ let b=`<section class="band"><div class="wrap"><div class="pane glass"><h2>How teammates see you</h2>`;
+ if(st.db)b+=`<p class="lead">${st.joined?'Teammates can find you in "Rate a teammate" on this page.':'Turn this on so teammates on this page can find and rate you.'} Ratings are not anonymous.</p><div class="acts" style="margin-top:12px">${st.joined?'<button class="ghost" data-act="leave">Stop being listed</button>':'<button data-act="join">Let teammates rate me</button>'}</div>`;
+ else b+=`<p class="lead">Ask teammates to open Rangefinder, go to "Rate a teammate" and send you their rating code. Paste it here or in Team.</p>`;
+ b+=`<div class="acts" style="margin-top:14px;align-items:flex-start"><textarea id="rpaste" placeholder="Paste a rating code" style="max-width:520px;min-height:60px"></textarea><button class="ghost" data-act="paste" data-src="rpaste">Add</button></div>`;
+ if(st.recv.length)b+=`<div class="members">${st.recv.map((x,i)=>`<span class="member">From ${esc(x.from)}<button class="ghost" data-act="rdel" data-i="${i}" aria-label="Remove rating from ${esc(x.from)}">Remove</button></span>`).join('')}</div>`;
+ if(!ag)return b+`<p class="small" style="margin-top:12px">No ratings yet. Three or more raters give a fairer picture.</p></div></div></section>`;
+ const gaps=DIMS.map((_,d)=>ag.normal[d]===null?0:ag.normal[d]-S[0][d]),ab=gaps.map(Math.abs),i=ab.indexOf(Math.max(...ab)),f=x=>x===null||x===undefined?'–':r0(x);
+ b+=`<div class="scroll"><table class="stack"><thead><tr><th>Trait</th><th class="n">You, normal</th><th class="n">Them, normal</th><th class="n">You, crunch</th><th class="n">Them, crunch</th></tr></thead><tbody>${DIMS.map((dm,d)=>`<tr><td data-l="Trait"><b>${dm.n}</b></td><td class="n" data-l="You, normal">${f(S[0][d])}</td><td class="n" data-l="Them, normal">${f(ag.normal[d])}</td><td class="n" data-l="You, crunch">${f(S[1]?S[1][d]:null)}</td><td class="n" data-l="Them, crunch">${f(ag.crunch[d])}</td></tr>`).join('')}</tbody></table></div>
+ <p class="small" style="margin-top:10px">Rated by ${ag.n} teammate${ag.n>1?'s':''}. Scores run 0 (${DIMS.map(x=>x.lo.toLowerCase()).join(', ')}) to 100 (${DIMS.map(x=>x.hi.toLowerCase()).join(', ')}).${ab[i]>=15?` Biggest gap: teammates see you as more ${(gaps[i]>0?DIMS[i].hi:DIMS[i].lo).toLowerCase()} than you see yourself.`:''}</p></div></div></section>`;
+ return b;
+}
+function shareBand(){
+ const o=st.opts,ck=(k,l)=>`<label><input type="checkbox" data-opt="${k}" ${o[k]?'checked':''}> ${l}</label>`;
+ return `<section class="band" id="share"><div class="wrap"><div class="pane glass rim"><h2>Share with your team</h2>
+ <p class="lead">Make a share code and send it to the people you want to see your results. Nothing is sent anywhere until you copy it, and only what you tick goes in. Anyone who receives the code can read it.</p>
+ <div class="field" style="margin-top:14px"><span>Your name, as teammates will see it</span><input type="text" id="myname" maxlength="40" value="${esc(st.myName)}" placeholder="e.g. Luke R."></div>
+ <div class="checks">${ck('scores','Situation map and trait ranges')}${ck('energy','Energy by situation')}${ck('mot','Motivator ranking')}${ck('card','How to work with me card')}${ck('ch','Your own reads (challenges)')}${ck('met','How met each motivator is')}${ck('notes','Check-in notes')}</div>
+ <div class="acts"><button data-act="mkcode">Create share code</button>${st.db?`<button class="ghost" data-act="${st.shared?'unshare':'pubshare'}">${st.shared?'Stop sharing on this page':'Share with the group on this page'}</button>`:''}</div>
+ ${st.db?`<p class="small" style="margin-top:8px">${st.shared?'Your profile is visible in Team to everyone this page is shared with. Tap the share button again after changing the ticks to update it.':'"Share with the group" puts the ticked parts in Team for everyone this page is shared with.'}</p>`:''}
+ ${st.code?`<label class="small" for="codeout" style="display:block;margin-top:14px">Your share code</label><textarea id="codeout" class="codebox" readonly>${esc(st.code)}</textarea><div class="acts" style="margin-top:8px"><button data-act="copycode">Copy message with code</button></div>`:''}
+ </div></div></section>`;
+}
+function exportBand(){return `<section class="band" id="export"><div class="wrap"><div class="pane glass"><h2>Export</h2><p class="lead">Your full results for yourself: every situation, trait range, your own reads, motivators, the card, check-ins and teammate ratings.</p>
+ <div class="acts" style="margin-top:14px"><button data-act="xcopy">Copy summary</button>${canSave()?'<button class="ghost" data-act="xmd">Download summary (.md)</button><button class="ghost" data-act="xjson">Download data (.json)</button><button class="ghost" data-act="xpng">Download map (.png)</button>':''}</div>
+ ${canSave()?'':'<p class="small" style="margin-top:10px">File downloads work on the website version or on claude.ai.</p>'}</div></div></section>`}
+function about(){return `<section class="band"><div class="wrap"><details><summary>About this test</summary>
+<p>The colours combine two axes used in DISC-style colour models: pace (Marston's dominance and influence vs steadiness and compliance, Jung's extraversion) and focus (Jung's thinking vs feeling). Structure, thinking style and composure come from the wider Big Five picture. Each situation also asks whether it usually drains or energises you, because people can act outside their natural style but it costs them energy (Brian Little's work on acting out of character). Each trait is measured with three paired statements in each situation, written for this tool rather than taken from a published item bank, so treat differences under about 15 points as noise. The six motivators follow Eduard Spranger's value types, with the names TTI later gave them. Measuring each trait across situations follows William Fleeson's research showing that one person's behaviour varies across situations about as much as people differ from each other.</p>
+<p>This is a self-reflection and team-conversation tool, not a validated psychometric test. Do not use it for hiring or performance decisions.</p></details></div></section>`}
+
+function itemRow(g,s,i,val,who){const it=ITEMS[i];return `<div class="item"><span class="lo">${it[1]}</span><div class="dots" role="radiogroup" aria-label="${esc(it[1]+' or '+it[2])}">${[0,1,2,3,4,5,6].map(v=>`<label class="dot s${Math.abs(v-3)}"><input type="radio" name="${g}${s}_${i}" value="${v}" data-g="${g}" data-s="${s}" data-i="${i}" ${val===v?'checked':''} aria-label="${v<3?'Closer to left, '+(3-v):v>3?'Closer to right, '+(v-3):'A bit of both'}"><span></span></label>`).join('')}</div><span class="hi">${it[2]}</span></div>`}
+function enRow(g,s,val){return `<div class="item"><span class="lo">drained</span><div class="dots" role="radiogroup" aria-label="Drained or energised">${[0,1,2,3,4,5,6].map(v=>`<label class="dot s${Math.abs(v-3)}"><input type="radio" name="${g}${s}" value="${v}" data-g="${g}" data-s="${s}" ${val===v?'checked':''} aria-label="${v<3?'Drained, '+(3-v):v>3?'Energised, '+(v-3):'Neither'}"><span></span></label>`).join('')}</div><span class="hi">energised</span></div>`}
+function cntTxt(d){const n=d.ans[d.step].filter(v=>v!==null).length+(d.en[d.step]!==null?1:0);return n+' of '+(NI+1)+' answered'}
+function vTake(){
+ if(!okDraft(st.draft))st.draft=newDraft();
+ const d=st.draft,s=d.step,sc=s<5?SITS[s]:DRV;
+ const prog=`<div class="prog"><span>Step ${s+1} of 6</span><div class="pb"><i style="width:${(s+1)/6*100}%"></i></div></div>`;
+ const head=(title,sub)=>`<div class="shead glass rim"><span class="stile" style="background:${sc.t}"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:${sc.k}">${sc.ic}</svg></span><div><span class="ssub">${sub}</span><h1>${title}</h1></div></div>`;
+ if(s<5){const sk=!!d.skip[s];
+  return `<section class="band" style="--sc:${sc.c}"><div class="wrap">${prog}${head(SITS[s].n,'Situation '+(s+1)+' of 5')}<p class="lead">${SITS[s].q}, I tend to…</p>${SITS[s].note?`<p class="snote"><b>Just to be clear:</b> ${SITS[s].note}</p>`:''}<p class="small" style="margin-top:6px">Pick the dot nearer the side that fits you. The middle dot means a bit of both.</p>
+  ${s?`<label class="skipq"><input type="checkbox" id="skipq" ${sk?'checked':''}> I haven't really been in this situation</label>`:''}
+  <div ${sk?'hidden':''}><div class="items">${ITEMS.map((_,i)=>itemRow('t',s,i,d.ans[s][i])).join('')}</div>
+  <h3 class="enq">Being in this situation usually leaves me…</h3><div class="items" style="margin-top:6px">${enRow('e',s,d.en[s])}</div></div>
+  <div class="navb"><span class="cnt" id="cnt">${sk?'Skipped':cntTxt(d)}</span>${s?'<button class="ghost" data-act="back">Back</button>':''}<button id="next" data-act="next" ${stepDone(d)?'':'disabled'}>Next</button></div></div></section>`}
+ const left=30-d.pts.reduce((a,b)=>a+b,0),ok=left===0&&d.met.every(v=>v!==null);
+ return `<section class="band" style="--sc:${sc.c}"><div class="wrap">${prog}${head('What drives you','Motivators')}<p class="lead">Share 30 points across these six, up to 12 each. Then rate how well each is met in your work or studies right now.</p>
+ <div class="left glass" id="left">${left} of 30 points left</div>
+ <div class="mots">${MOTS.map((m,i)=>`<div class="mot glass"><div><b>${m.n}</b> <small>${m.o}</small><p>${m.d}</p></div>
+ <div class="stepr"><button class="ghost" data-act="pt" data-m="${i}" data-d="-1" aria-label="Fewer points for ${m.n}">−</button><output id="pt${i}">${d.pts[i]}</output><button class="ghost" data-act="pt" data-m="${i}" data-d="1" aria-label="More points for ${m.n}">+</button></div>
+ <div class="met"><span>Met right now (1 low, 5 high)</span><div class="mdots">${[1,2,3,4,5].map(v=>`<label class="md"><input type="radio" name="m${i}" value="${v}" data-g="m" data-i="${i}" ${d.met[i]===v?'checked':''}><span>${v}</span></label>`).join('')}</div></div></div>`).join('')}</div>
+ <div class="navb"><span class="cnt"></span><button class="ghost" data-act="back">Back</button><button id="fin" data-act="finish" ${ok?'':'disabled'}>See my range</button></div></div></section>`;
+}
+function vCheckin(){
+ const c=st.ci,days=[],start=st.cis.length?st.cis[0].at:Date.now();
+ for(let i=0;i<14;i++){const t=new Date(start);t.setHours(12,0,0,0);t.setDate(t.getDate()+i);const k=dayKey(t),n=st.cis.filter(x=>dayKey(x.at)===k).length;days.push(`<i class="${n?'on':''}" title="${esc(t.toLocaleDateString())}">${n||''}</i>`)}
+ const ok=c.sit!==null&&c.vals.every(v=>v!==null)&&typeof c.en==='number';
+ const recent=st.cis.slice().reverse().slice(0,12);
+ return `<section class="band"><div class="wrap"><h1>Check in</h1><p class="lead">Thirty seconds, right after something happened. Over two weeks these dots show your real range, not the one you remember.</p>
+ <h3 style="margin-top:22px">Where were you just now?</h3><div class="sits">${SITS.map((s,i)=>`<label><input type="radio" name="cisit" value="${i}" data-g="cs" ${c.sit===i?'checked':''}><span>${s.n}</span></label>`).join('')}<label><input type="radio" name="cisit" value="5" data-g="cs" ${c.sit===5?'checked':''}><span>Something else</span></label></div>
+ <h3 style="margin-top:22px">In that moment, I tended to…</h3><div class="items">${CI.map((i,d)=>itemRow('c',d,i,c.vals[d]===null?null:Math.round(c.vals[d]/100*6))).join('')}</div>
+ <h3 class="enq">That moment left me…</h3><div class="items" style="margin-top:6px">${enRow('ce',0,c.en)}</div>
+ <label for="note"><h3 style="margin-top:22px">Note (optional)</h3></label><textarea id="note" maxlength="200" placeholder="What happened?" style="max-width:900px">${esc(c.note)}</textarea>
+ <div class="navb"><span class="cnt">${st.cis.length} check-in${st.cis.length===1?'':'s'} so far</span><button id="cisave" data-act="cisave" ${ok?'':'disabled'}>Save check-in</button></div>
+ <h3 style="margin-top:30px">Your two weeks</h3><div class="days">${days.join('')}</div><p class="small" style="margin-top:6px">Aim for one or two a day. A phone reminder at lunch and end of day works well.</p>
+ ${recent.length?`<ul class="log">${recent.map(x=>{const cl=colour(x.vals[0],x.vals[1]);return `<li><i class="sw c-${cl}"></i><div><b>${x.sit===5?'Something else':esc(SITS[x.sit]?SITS[x.sit].n:'')}</b> <span class="small">${esc(new Date(x.at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${COL[cl]}${typeof x.en==='number'?' · '+enTxt(x.en).toLowerCase():''}</span>${x.note?`<p class="small">${esc(x.note)}</p>`:''}</div><button class="ghost mini" data-act="cidel" data-at="${Number(x.at)}">Delete</button></li>`}).join('')}</ul>`:''}</div></section>`;
+}
+function rateForm(n){const cnt=st.rt.normal.concat(st.rt.crunch).filter(v=>v!==null).length;
+ return `<h2 style="margin-top:22px">${SITS[0].q}, ${n} tends to…</h2><div class="items">${ITEMS.map((_,i)=>itemRow('rn',0,i,st.rt.normal[i])).join('')}</div>
+ <h2 style="margin-top:30px">${SITS[1].q}, ${n} tends to…</h2><div class="items">${ITEMS.map((_,i)=>itemRow('rc',0,i,st.rt.crunch[i])).join('')}</div>
+ <div class="navb"><span class="cnt" id="rcnt">${cnt} of ${NI*2} answered</span><button class="ghost" data-act="unpick">Cancel</button><button id="rsave" data-act="rsave" ${cnt<NI*2?'disabled':''}>${st.db&&st.rt.target?'Save rating':'Create rating code'}</button></div>`}
+function vRate(){
+ let h=`<section class="band"><div class="wrap"><h1>Rate a teammate</h1>`;
+ if(st.rcode)return h+`<p class="lead">Send this code to ${esc(st.rt.targetName||'them')}. They paste it into Rangefinder under My range or Team. It includes your name.</p><textarea class="codebox" id="rcodeout" readonly style="margin-top:14px;max-width:900px">${esc(st.rcode)}</textarea><div class="acts" style="margin-top:10px"><button data-act="copyrcode">Copy message with code</button><button class="ghost" data-act="rdone">Rate someone else</button></div></div></section>`;
+ const nm=id=>(st.names[id]&&st.names[id].name)||'Someone';
+ if(st.rt.target)return h+`<p class="lead">How does ${esc(nm(st.rt.target))} usually act? Your rating is saved on this page with your name.</p>`+rateForm(esc(nm(st.rt.target)))+`</div></section>`;
+ if(st.rt.targetName)return h+`<p class="lead">How does ${esc(st.rt.targetName)} usually act? 30 quick answers, then you get a code to send them.</p>`+rateForm(esc(st.rt.targetName))+`</div></section>`;
+ let list='';
+ if(st.db){const mineR=st.ratings.find(r=>r.rater===st.me),others=st.people.filter(p=>p.id!==st.me);
+  list=`<h3 style="margin-top:22px">People on this page</h3>${others.length?`<div class="people">${others.map(p=>`<button class="ghost" data-act="pick" data-id="${esc(p.id)}"><span>${esc(nm(p.id))}</span><span class="small">${mineR&&mineR.targets&&mineR.targets[p.id]?'Rated ✓':'Rate'}</span></button>`).join('')}</div>`:'<p class="small" style="margin-top:8px">Nobody is listed yet. People turn on "Let teammates rate me" under My range.</p>'}<h3 style="margin-top:26px">Or make a rating code</h3>`}
+ return h+`<p class="lead">Pick someone you have worked with. You'll rate how they usually act on a normal day and in a deadline crunch.</p>${list}
+ <div class="split" style="margin-top:14px;max-width:760px"><div class="field"><span>Your name</span><input type="text" id="myname2" maxlength="40" value="${esc(st.myName)}"></div><div class="field"><span>Who are you rating?</span><input type="text" id="rtname" maxlength="40"></div></div>
+ <div class="acts" style="margin-top:12px"><button data-act="rstart">Start rating</button></div>
+ <p class="small" style="margin-top:14px">Ratings carry your name, so rate as you would say it to their face.</p></div></section>`;
+}
+function members(){
+ const M=[];
+ if(okRes(st.res)){const p=cleanProfile(Object.assign(myProfileFull(),{n:(st.myName.trim()||'You')}));if(p)M.push({name:(st.myName.trim()||'You')+' (you)',p,self:true})}
+ const seen=new Set();
+ st.profiles.forEach(x=>{if(x.id===st.me)return;const p=cleanProfile(x.p);if(p){seen.add(p.n+'|'+p.at);M.push({name:(st.names[x.id]&&st.names[x.id].name)||p.n,p,src:'page'})}});
+ st.team.forEach((p,i)=>{if(seen.has(p.n+'|'+p.at))return;M.push({name:p.n,p,src:'code',i})});
+ const cnt={};M.forEach(m=>{cnt[m.name]=(cnt[m.name]||0)+1});M.forEach(m=>{if(cnt[m.name]>1&&!m.self)m.name+=' '+initials(m.p.n).slice(0,1)+(m.i??'')});
+ return M;
+}
+function myProfileFull(){const keep=st.opts;st.opts={scores:true,energy:true,mot:true,card:true,ch:true,notes:false,met:true};const p=myProfile();st.opts=keep;return p}
+function teamTips(M){
+ const out={fit:[],clash:[],gap:[],shared:[]},nm=x=>x.name.replace(' (you)','');
+ SITS.forEach((s,i)=>{const E=M.filter(x=>x.p.en&&typeof x.p.en[i]==='number'&&x.p.S&&x.p.S[i]);const up=E.filter(x=>x.p.en[i]>=5).map(nm),dn=E.filter(x=>x.p.en[i]<=1).map(nm);if(up.length||dn.length)out.fit.push({s:s.n,up,dn})});
+ const P=M.filter(x=>x.p.S&&x.p.S[0]);
+ for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){for(let d=0;d<4;d++){const A=P[a].p.S[0][d],B=P[b].p.S[0][d],g=Math.abs(A-B);if(g>=40){const hi=A>B?P[a]:P[b],lo=A>B?P[b]:P[a];out.clash.push({g,t:`<b>${esc(nm(hi))} and ${esc(nm(lo))}</b> sit far apart on ${DIMS[d].n.toLowerCase()} (${esc(nm(hi))} more ${DIMS[d].hi.toLowerCase()}, ${esc(nm(lo))} more ${DIMS[d].lo.toLowerCase()}). Tip: ${CLASH[d]}.`})}}
+  const ca=P[a].p.S[1],cb=P[b].p.S[1];if(ca&&cb){const da=ca[0]-P[a].p.S[0][0],db=cb[0]-P[b].p.S[0][0];if(da*db<0&&Math.abs(da)>=15&&Math.abs(db)>=15){const f=da>0?P[a]:P[b],s=da>0?P[b]:P[a];out.clash.push({g:Math.abs(da-db),t:`<b>Under deadline pressure</b>, ${esc(nm(f))} speeds up while ${esc(nm(s))} slows down. Tip: agree before crunch time who drives the final push and who checks the work.`})}}}
+ out.clash.sort((x,y)=>y.g-x.g);out.clash=out.clash.slice(0,6);
+ if(P.length>=2)DIMS.forEach((dm,d)=>{const all=P.flatMap(x=>x.p.S.filter(Boolean).map(r=>r[d]));if(Math.min(...all)>40)out.gap.push(GAP[d][0]);if(Math.max(...all)<60)out.gap.push(GAP[d][1])});
+ const W=M.filter(x=>x.p.pts);if(W.length>=2){const c=MOTS.map(()=>[]);W.forEach(x=>{x.p.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).slice(0,2).forEach(([,k])=>c[k].push(nm(x)))});c.forEach((names,k)=>{if(names.length>=Math.max(2,Math.ceil(W.length/2)))out.shared.push(`<b>Shared driver: ${MOTS[k].n}</b> (${esc(names.join(', '))}). Frame the work around ${MOTS[k].h}.`)})}
+ return out;
+}
+function teamPrompt(M){
+ const L=['I want advice on how a small team can work together best. Below are Rangefinder results for each person.','',
+ 'How Rangefinder works: each person rated five traits in five work situations. Each trait runs 0 to 100 between two poles: '+DIMS.map(d=>`${d.n} (0 = ${d.lo}, 100 = ${d.hi})`).join('; ')+'. Pace and Focus together give a colour: Red = driving and task-first, Yellow = driving and people-first, Green = considered and people-first, Blue = considered and task-first. Differences under about 15 points may be noise. "Energy" is whether that situation drains or energises the person. Motivators are 30 points shared across six drivers. "Own read" is where a person thinks they really sit when they disagreed with their measured score.','',
+ 'Situations: '+SITS.map(s=>s.n+(s.n==='Disagreement'?' (someone challenges their idea or plan, not a personal conflict)':'')).join('; ')+'.',''];
+ M.forEach(x=>{const p=x.p;L.push('## '+x.name.replace(' (you)',''));
+  if(p.S)SITS.forEach((s,i)=>{const r=p.S[i];L.push(r?`- ${s.n}: ${COL[colour(r[0],r[1])]}; `+DIMS.map((d,k)=>d.n+' '+r0(r[k])).join(', ')+(p.en&&typeof p.en[i]==='number'?'; energy: '+enTxt(p.en[i]).toLowerCase():''):`- ${s.n}: not rated`)});
+  if(p.ch&&Object.keys(p.ch).length)L.push('- Own read on a normal day: '+Object.keys(p.ch).map(d=>`${DIMS[d].n} ${r0(p.ch[d].v)}${p.ch[d].why?' ("'+p.ch[d].why+'")':''}`).join('; '));
+  if(p.pts)L.push('- Motivators: '+p.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).map(([v,k])=>`${MOTS[k].n} ${v}`).join(', '));
+  if(p.card&&p.card.length)L.push('- Their own "how to work with me": '+p.card.join(' '));
+  L.push('')});
+ L.push('Please give:','1. A short read of the team as a whole: strengths and blind spots.','2. For each pair with a notable difference, one concrete way to work well together.','3. Who should lead or own which situations (deadline crunches, challenged ideas, new projects, leading) and why, using the energy answers.','4. Three to five team agreements we could adopt this week.','5. Anything that looks contradictory or worth talking through together.','Be specific to these people, keep it practical, and do not label anyone with a personality type.');
+ return L.join('\n');
+}
+function vTeam(){
+ const M=members(),T=teamTips(M);
+ let h=`<section class="band"><div class="wrap"><h1>Team</h1><p class="lead">Paste share codes from teammates to see everyone together. Codes stay in this browser${st.db?', and people who share with the group on this page appear here automatically':''}.</p>
+ <div class="acts" style="margin-top:14px;align-items:flex-start"><textarea id="tpaste" placeholder="Paste one or more share codes or rating codes" style="max-width:640px"></textarea><button data-act="paste" data-src="tpaste">Add to team</button></div>
+ <div class="members">${M.map(m=>`<span class="member">${esc(m.name)}${m.src==='code'?`<button class="ghost" data-act="tdel" data-i="${m.i}" aria-label="Remove ${esc(m.name)}">Remove</button>`:m.src==='page'?' <span class="small">on this page</span>':''}</span>`).join('')}</div></div></section>`;
+ if(M.length<2)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>Add at least one teammate</h2><p class="lead">${okRes(st.res)?'Your own results are included automatically. ':'Take the test first so your own results are included. '}Ask teammates to take the test, then tap "Create share code" under My range and send it to you.</p></div></div></section>`;
+ const P=M.filter(x=>x.p.S&&x.p.S[0]);
+ h+=`<section class="band"><div class="wrap first"><div class="mapcol"><div class="fig glass rim spin"><svg id="tmap" role="img" aria-label="Team map: each person's normal day, with an arrow to where they move under deadline pressure"></svg></div><p class="tag">Dots are each person's normal day. Arrows show where they move in a deadline crunch.</p></div>
+ <div class="side"><div><h2>Who fits which situation</h2>${T.fit.length?`<div class="tips">${T.fit.map(f=>`<div class="tip"><b>${f.s}</b><br>${f.up.length?'Energised: '+esc(f.up.join(', ')):'Nobody is energised by this.'}${f.dn.length?'<br><span class="small">Drained: '+esc(f.dn.join(', '))+'</span>':''}</div>`).join('')}</div>`:'<p class="small">No energy answers shared yet.</p>'}</div></div></div></section>`;
+ h+=`<section class="band"><div class="wrap split"><div class="pane glass"><h2>Watch for</h2><div class="tips">${T.clash.length?T.clash.map(c=>`<div class="tip">${c.t}</div>`).join(''):'<p class="small">No big gaps between people at baseline.</p>'}</div></div>
+ <div class="pane glass"><h2>Team blind spots</h2><div class="tips">${T.gap.concat(T.shared).length?T.gap.map(g=>`<div class="tip">${g}</div>`).join('')+T.shared.map(g=>`<div class="tip">${g}</div>`).join(''):'<p class="small">The team covers every trait from end to end.</p>'}</div></div></div></section>`;
+ h+=`<section class="band"><div class="wrap"><h2>Everyone's ranges</h2><div class="strips">${DIMS.map((dm,d)=>`<div class="strip glass"><div class="sh"><h3>${dm.n}</h3></div><div class="poles" style="padding-left:calc(7.5em + 12px)"><span>${dm.lo}</span><span>${dm.hi}</span></div>${P.map(x=>{const v=x.p.S.filter(Boolean).map(r=>r[d]),mn=Math.min(...v),mx=Math.max(...v),ch=x.p.ch&&x.p.ch[d];return `<div class="tstrip"><span class="nm" title="${esc(x.name)}">${esc(x.name.replace(' (you)',''))}</span><div class="track"><i class="band2" style="left:${mn}%;width:${Math.max(mx-mn,1)}%"></i><i class="home" style="left:${x.p.S[0][d]}%"></i>${ch?`<i class="myr" style="left:${ch.v}%;width:14px;height:14px;margin:-7px 0 0 -7px"></i>`:''}</div></div>`}).join('')}</div>`).join('')}</div></div></section>`;
+ h+=`<section class="band"><div class="wrap"><div class="pane glass rim"><h2>Get advice from an AI</h2><p class="lead">Builds one message with everyone's shared results and asks for practical ways to work together. Paste it into Claude or any AI${st.ask?', or ask Claude right here':''}.</p>
+ <div class="acts" style="margin-top:14px"><button data-act="tprompt">Copy team prompt</button>${st.ask?`<button class="ghost" data-act="tasK" ${st.asking?'disabled':''}>${st.asking?'Asking Claude…':'Ask Claude here'}</button>`:''}</div>
+ ${st.advice?`<div class="advice" id="advice"></div>`:''}</div></div></section>`;
+ return h;
+}
+
+/* ---------- export ---------- */
+function exportData(){
+ const r=st.res,S=mine(),ag=peerAgg(),EN=r.en||[],o=r.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]);
+ const tier=k=>{const j=o.findIndex(x=>x[1]===k);return j<2?'Primary':j<4?'Situational':'Indifferent'};
+ const ranges=DIMS.map((dm,d)=>{const L=live(S),v=L.map(x=>x.r[d]),mn=Math.min(...v),mx=Math.max(...v),c=r.ch&&r.ch[d];return{trait:dm.n,low_pole:dm.lo,high_pole:dm.hi,baseline:r0(S[0][d]),min:r0(mn),max:r0(mx),width:r0(mx-mn),lowest_in:SITS[L[v.indexOf(mn)].i].n,highest_in:SITS[L[v.indexOf(mx)].i].n,own_read:c?{baseline:r0(c.v),why:c.why||''}:null}});
+ return{tool:'Rangefinder',version:VER,name:st.myName||null,taken:new Date(r.at).toLocaleDateString(),
+  scale:'Each trait runs 0 to 100 from its low pole to its high pole. Differences under about 15 points may be noise.',
+  situations:SITS.map((s,i)=>S[i]?{situation:s.n,prompt:s.q,colour:COL[colour(S[i][0],S[i][1])],energy:enTxt(EN[i]),scores:Object.fromEntries(DIMS.map((dm,d)=>[dm.n,r0(S[i][d])]))}:{situation:s.n,skipped:true}),
+  trait_ranges:ranges,
+  motivators:MOTS.map((m,k)=>({motivator:m.n,spranger_type:m.o,points_of_30:r.pts[k],met_now_of_5:r.met[k],tier:tier(k)})),
+  how_to_work_with_me:manual(S,r),
+  checkins:st.cis.map(c=>({when:new Date(c.at).toLocaleString(),situation:c.sit===5?'Something else':(SITS[c.sit]||{}).n,colour:COL[colour(c.vals[0],c.vals[1])],energy:enTxt(c.en),scores:Object.fromEntries(DIMS.map((dm,d)=>[dm.n,r0(c.vals[d])])),note:c.note||''})),
+  teammates:ag?{raters:ag.from,normal_day:Object.fromEntries(DIMS.map((dm,d)=>[dm.n,ag.normal[d]===null?null:r0(ag.normal[d])])),deadline_crunch:Object.fromEntries(DIMS.map((dm,d)=>[dm.n,ag.crunch[d]===null?null:r0(ag.crunch[d])]))}:null};
+}
+function exportMD(){
+ const x=exportData(),T=(h,rows)=>'| '+h.join(' | ')+' |\n|'+h.map(()=>'---').join('|')+'|\n'+rows.map(r=>'| '+r.join(' | ')+' |').join('\n')+'\n';
+ let t=`# Rangefinder profile${x.name?': '+x.name:''}\n\nTaken ${x.taken}. ${x.scale}\n\n## By situation\n\n`;
+ t+=T(['Situation','Colour','Energy'].concat(DIMS.map(d=>d.n+' ('+d.lo+'→'+d.hi+')')),x.situations.map(s=>s.skipped?[s.situation,'Not rated','',...DIMS.map(()=>'')]:[s.situation,s.colour,s.energy,...DIMS.map(d=>s.scores[d.n])]));
+ t+=`\n## Trait ranges\n\n`+T(['Trait','Low → high','Baseline','Own read','Range','Lowest in','Highest in'],x.trait_ranges.map(r=>[r.trait,r.low_pole+' → '+r.high_pole,r.baseline,r.own_read?r.own_read.baseline+(r.own_read.why?' ('+r.own_read.why.replace(/[|\n]/g,' ')+')':''):'',r.min+'–'+r.max,r.lowest_in,r.highest_in]));
+ t+=`\n## Biggest shifts\n\n`+insights(mine()).map(l=>'- '+l.replace(/<[^>]+>/g,'')).join('\n')+'\n';
+ t+=`\n## What drives me\n\n`+T(['Motivator','Points (of 30)','Met now (of 5)','Tier'],x.motivators.slice().sort((a,b)=>b.points_of_30-a.points_of_30).map(m=>[m.motivator+' ('+m.spranger_type+')',m.points_of_30,m.met_now_of_5,m.tier]));
+ t+=`\n## How to work with me\n\n`+x.how_to_work_with_me.map(l=>'- '+l).join('\n')+'\n';
+ if(x.teammates)t+=`\n## How teammates see me (${x.teammates.raters.join(', ')})\n\n`+T(['Trait','Normal day','Deadline crunch'],DIMS.map(d=>[d.n,x.teammates.normal_day[d.n]??'–',x.teammates.deadline_crunch[d.n]??'–']));
+ if(x.checkins.length)t+=`\n## Check-ins (${x.checkins.length})\n\n`+T(['When','Situation','Colour','Energy','Note'],x.checkins.map(c=>[c.when,c.situation,c.colour,c.energy,(c.note||'').replace(/[|\n]/g,' ')]));
+ return t;
+}
+async function mapPNG(){
+ const S=mine(),ag=peerAgg(),C=st.cis.filter(c=>Array.isArray(c.vals)).map(c=>[c.vals[0],c.vals[1]]),P=ag&&ag.normal[0]!==null&&ag.normal[1]!==null?[ag.normal[0],ag.normal[1]]:null,W=900,H=900,top=64;
+ const pal={'--red':'#e0443a','--yel':'#f0b400','--grn':'#2a9a66','--blu':'#2f6bd8','--ink':'#10302a','--panel':'#f5f4ee','--mut':'#4b665d'};
+ const inner=mapMarkup(S,C,P,W,H).replace(/var\((--\w+)\)/g,(m,k)=>pal[k]||'#000');
+ const css='text{font:700 15px Arial,sans-serif;fill:#10302a;paint-order:stroke;stroke:#f5f4ee;stroke-width:4px}.q{opacity:.2}.ql{font-weight:800;font-size:17px}.ax{stroke:#4b665d;stroke-width:1;opacity:.5}.axl{fill:#4b665d;font-weight:600}.hull{fill:#10302a;fill-opacity:.08;stroke:#10302a;stroke-width:2;stroke-linejoin:round}.pt{stroke:#f5f4ee;stroke-width:2.5}.ci{fill:none;stroke:#10302a;stroke-width:1.5;opacity:.55}.peer{fill:#10302a;stroke:#f5f4ee;stroke-width:2}.ttl{font:800 26px Arial,sans-serif;stroke:none}';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H+top}"><style>${css}</style><rect width="${W}" height="${H+top}" fill="#ffffff"/><text class="ttl" x="34" y="42">${esc('Rangefinder map'+(st.myName?', '+st.myName:'')+', '+new Date(st.res.at).toLocaleDateString())}</text><g transform="translate(0,${top})"><rect width="${W}" height="${H}" fill="#f5f4ee"/>${inner}</g></svg>`;
+ const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=(H+top)*2;const g=cv.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);
+ return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
+}
+const canSave=()=>!!st.dl||SITE;
+async function saveFile(name,data){
+ if(st.dl){try{await st.dl.save({filename:name,data});toast('Saved')}catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelled':c==='rate_limited'?'One moment, then try again':'Download not available here: use Copy summary')}return}
+ if(SITE){const blob=data instanceof Blob?data:new Blob([data],{type:'text/plain'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+ toast('Downloads are not available here: use Copy summary');
+}
+const fname=ext=>{const d=new Date(st.res.at),z=n=>String(n).padStart(2,'0');return 'Rangefinder '+(st.myName?st.myName.replace(/[^\w .-]/g,'')+' ':'')+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.'+ext};
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy blocked: select the text and copy it')}}
+
+/* ---------- render and routing ---------- */
+function render(){
+ const v=st.view,app=$('#app');
+ document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#hublink').hidden=!SITE;
+ $('#mode').textContent=SITE?'Your results stay in this browser. Nothing is sent anywhere unless you copy a share code.':st.db?'Synced to your account. Your answers are private unless you choose to share them.':st.tried?'Saved on this device only. Open this page on claude.ai while signed in to sync and use the group features.':'Connecting…';
+ app.innerHTML=v==='take'?vTake():v==='checkin'?vCheckin():v==='rate'?vRate():v==='team'?vTeam():vProfile();
+ const svg=$('#map');
+ if(svg){const has=okRes(st.res),S=has?mine():SAMPLE,C=has?st.cis.filter(c=>Array.isArray(c.vals)).map(c=>[c.vals[0],c.vals[1]]):SAMPLE_CI,ag=has?peerAgg():null,P=ag&&ag.normal[0]!==null&&ag.normal[1]!==null?[ag.normal[0],ag.normal[1]]:null;svg._draw=(W,H)=>mapMarkup(S,C,P,W,H);figRO.observe(svg);drawFig(svg)}
+ const tm=$('#tmap');
+ if(tm){const M=members();tm._draw=(W,H)=>teamMarkup(M,W,H);figRO.observe(tm);drawFig(tm)}
+ const adv=$('#advice');if(adv)adv.textContent=st.advice;
+}
+function route(){const h=location.hash.slice(1);st.view=['take','checkin','rate','profile','team'].includes(h)?h:'profile';render();window.scrollTo(0,0)}
+
+async function saveRes(r){st.res=r;LS.set('rf.res',r);if(st.db){try{await st.db.collection('data/users/'+st.me).doc('results').set(r)}catch(e){toast('Saved on this device only')}}}
+async function saveCi(x){st.cis.push(x);LS.set('rf.cis',st.cis);if(st.db){try{await st.db.collection('data/users/'+st.me+'/lists/checkins').doc('c'+x.at).set(x)}catch(e){toast('Saved on this device only')}}}
+async function delCi(at){st.cis=st.cis.filter(x=>x.at!==at);LS.set('rf.cis',st.cis);if(st.db){try{await st.db.collection('data/users/'+st.me+'/lists/checkins').doc('c'+at).delete()}catch(e){}}}
+async function loadGroup(){
+ if(!st.db)return;
+ try{const q=await st.db.collection('people').get();st.people=q.docs.map(d=>d.data()).filter(x=>x&&typeof x.id==='string')}catch(e){}
+ try{const q=await st.db.collection('ratings').get();st.ratings=q.docs.map(d=>d.data()).filter(x=>x&&typeof x.rater==='string')}catch(e){}
+ try{const q=await st.db.collection('profiles').get();st.profiles=q.docs.map(d=>d.data()).filter(x=>x&&typeof x.id==='string'&&x.p)}catch(e){}
+ st.joined=st.people.some(p=>p.id===st.me);st.shared=st.profiles.some(p=>p.id===st.me);
+ const ids=[...new Set(st.people.map(p=>p.id).concat(st.profiles.map(p=>p.id),st.ratings.map(r=>r.rater)))];
+ if(ids.length&&st.user.profiles){try{st.names=await st.user.profiles(ids)||{}}catch(e){}}
+ render();
+}
+
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='skipq'){st.draft.skip[st.draft.step]=t.checked;LS.set('rf.draft',st.draft);render();return}
+ if(t.dataset&&t.dataset.opt){st.opts[t.dataset.opt]=t.checked;LS.set('rf.shareopts',st.opts);st.code='';return}
+ if(!t.dataset||!t.dataset.g)return;const g=t.dataset.g,i=+t.dataset.i,v=+t.value;
+ if(g==='t'||g==='e'){const d=st.draft;if(g==='t')d.ans[+t.dataset.s][i]=v;else d.en[+t.dataset.s]=v;LS.set('rf.draft',d);$('#cnt').textContent=cntTxt(d);$('#next').disabled=!stepDone(d)}
+ else if(g==='m'){st.draft.met[i]=v;LS.set('rf.draft',st.draft);updMot()}
+ else if(g==='cs'){st.ci.sit=v;updCi()}
+ else if(g==='c'){st.ci.vals[+t.dataset.s]=v/6*100;updCi()}
+ else if(g==='ce'){st.ci.en=v;updCi()}
+ else if(g==='rn'||g==='rc'){st.rt[g==='rn'?'normal':'crunch'][i]=v;const n=st.rt.normal.concat(st.rt.crunch).filter(x=>x!==null).length;$('#rcnt').textContent=n+' of '+(NI*2)+' answered';$('#rsave').disabled=n<NI*2}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='note')st.ci.note=t.value;
+ else if(t.id==='myname'||t.id==='myname2'){st.myName=t.value.slice(0,40);LS.set('rf.name',st.myName);st.code=''}
+ else if(t.id==='chv'){const d=+t.dataset.d,v=+t.value;$('#chvl').textContent=v+' ('+(v<50?DIMS[d].lo:DIMS[d].hi)+')'}
+});
+function updMot(){const d=st.draft,left=30-d.pts.reduce((a,b)=>a+b,0);$('#left').textContent=left+' of 30 points left';d.pts.forEach((p,i)=>{$('#pt'+i).textContent=p});$('#fin').disabled=!(left===0&&d.met.every(v=>v!==null))}
+function updCi(){$('#cisave').disabled=!(st.ci.sit!==null&&st.ci.vals.every(v=>v!==null)&&typeof st.ci.en==='number')}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='next'||a==='back'){st.draft.step=Math.max(0,Math.min(5,st.draft.step+(a==='next'?1:-1)));LS.set('rf.draft',st.draft);render();window.scrollTo(0,0)}
+ else if(a==='pt'){const d=st.draft,i=+b.dataset.m,dl=+b.dataset.d,left=30-d.pts.reduce((x,y)=>x+y,0);if(dl>0&&(left<=0||d.pts[i]>=12))return;if(dl<0&&d.pts[i]<=0)return;d.pts[i]+=dl;LS.set('rf.draft',d);updMot()}
+ else if(a==='finish'){const d=st.draft;await saveRes({v:VER,ans:d.ans,skip:d.skip,en:d.en,pts:d.pts,met:d.met,at:Date.now()});st.draft=null;LS.del('rf.draft');st.code='';toast('Results saved');location.hash='#profile';route()}
+ else if(a==='retake'){st.draft=newDraft();LS.set('rf.draft',st.draft);location.hash='#take'}
+ else if(a==='copy'){await copyText('How to work with me\n'+[...document.querySelectorAll('#man li')].map(l=>'- '+l.textContent).join('\n'),'Copied')}
+ else if(a==='chopen'){st.openCh=+b.dataset.d;render();const p=document.querySelector('.chp');if(p)p.scrollIntoView({block:'nearest'})}
+ else if(a==='chclose'){st.openCh=null;render()}
+ else if(a==='chsave'||a==='chdel'){const d=+b.dataset.d,r=Object.assign({},st.res),ch=Object.assign({},r.ch||{});if(a==='chsave')ch[d]={v:+$('#chv').value,why:$('#chwhy').value.slice(0,300),at:Date.now()};else delete ch[d];r.ch=ch;st.openCh=null;st.code='';await saveRes(r);toast(a==='chsave'?'Your read is saved':'Removed');render()}
+ else if(a==='toexp'){const x=$('#share');if(x)x.scrollIntoView({behavior:'smooth'})}
+ else if(a==='mkcode'){if(!st.myName.trim()){toast('Add your name first');const n=$('#myname');if(n)n.focus();return}st.code=await encodeCode(myProfile());render();const c=$('#codeout');if(c)c.scrollIntoView({block:'nearest'})}
+ else if(a==='copycode'){await copyText(`My Rangefinder results. Open Rangefinder, go to Team and paste this code:\n${st.code}`,'Copied: paste it in a message')}
+ else if(a==='pubshare'||a==='unshare'){if(!st.db)return;b.disabled=true;try{const ref=st.db.doc('profiles/'+st.me);if(a==='pubshare'){if(!st.myName.trim()){toast('Add your name first');b.disabled=false;return}await ref.set({id:st.me,p:myProfile(),at:Date.now()})}else await ref.delete();toast(a==='pubshare'?'Shared with the group':'No longer shared')}catch(err){toast('Could not update: you may need edit access to this page')}await loadGroup()}
+ else if(a==='xcopy'){await copyText(exportMD(),'Summary copied')}
+ else if(a==='xmd'){await saveFile(fname('md'),exportMD())}
+ else if(a==='xjson'){await saveFile(fname('json'),JSON.stringify(exportData(),null,2))}
+ else if(a==='xpng'){let blob;try{blob=await mapPNG()}catch(err){toast('Map image is not available in this browser');return}await saveFile(fname('png'),blob)}
+ else if(a==='cisave'){const c=st.ci;await saveCi({at:Date.now(),sit:c.sit,vals:c.vals.slice(),en:c.en,note:c.note.slice(0,200)});st.ci={sit:null,vals:[null,null,null,null,null],en:null,note:''};toast('Check-in saved');render()}
+ else if(a==='cidel'){await delCi(+b.dataset.at);render()}
+ else if(a==='join'||a==='leave'){if(!st.db)return;b.disabled=true;try{const ref=st.db.doc('people/'+st.me);if(a==='join')await ref.set({id:st.me,at:Date.now()});else await ref.delete();toast(a==='join'?'Teammates can now find you':'You are no longer listed')}catch(err){toast('Could not update: you may need edit access to this page')}await loadGroup()}
+ else if(a==='pick'){const id=b.dataset.id,mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch)};render();window.scrollTo(0,0)}
+ else if(a==='rstart'){const n=($('#rtname').value||'').trim().slice(0,40);if(!st.myName.trim()){toast('Add your name first');return}if(!n){toast('Add who you are rating');return}st.rt=emptyRt();st.rt.targetName=n;render();window.scrollTo(0,0)}
+ else if(a==='unpick'||a==='rdone'){st.rt=emptyRt();st.rcode='';render()}
+ else if(a==='rsave'){
+  if(st.db&&st.rt.target){b.disabled=true;const ref=st.db.doc('ratings/'+st.me);let cur={rater:st.me,targets:{}};
+   try{const s=await ref.get();if(s.exists){const d=s.data();cur={rater:st.me,targets:Object.assign({},d&&d.targets||{})}}
+    cur.targets[st.rt.target]={normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()};await ref.set(cur);toast('Rating saved');st.rt=emptyRt();await loadGroup()}
+   catch(err){b.disabled=false;toast('Could not save: you may need edit access to this page')}}
+  else{st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
+ else if(a==='copyrcode'){await copyText(`I rated you on Rangefinder. Open Rangefinder, go to My range or Team and paste this code:\n${st.rcode}`,'Copied: paste it in a message')}
+ else if(a==='paste'){const src=$('#'+b.dataset.src),t=src?src.value:'';if(!t.trim())return;const r=await importCodes(t);
+  if(!r.found)toast('No Rangefinder code found in that text');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
+ else if(a==='tdel'){st.team.splice(+b.dataset.i,1);LS.set('rf.team',st.team);render()}
+ else if(a==='rdel'){st.recv.splice(+b.dataset.i,1);LS.set('rf.recv',st.recv);render()}
+ else if(a==='tprompt'){await copyText(teamPrompt(members()),'Team prompt copied: paste it into your AI')}
+ else if(a==='tasK'){if(!st.ask||st.asking)return;st.asking=true;st.advice='Thinking…';render();
+  try{const r=await st.ask(teamPrompt(members()),{onText:({text})=>{st.advice=text;const el=$('#advice');if(el)el.textContent=text}});st.advice=r.text}
+  catch(err){st.advice=err&&err.code==='rate_limited'?'Claude is busy. Try again in a minute.':err&&err.code==='not_granted'?'Asking Claude is not allowed here. Use "Copy team prompt" instead.':'Could not reach Claude. Use "Copy team prompt" instead.';if(err&&err.code==='not_granted')st.ask=null}
+  st.asking=false;render()}
+});
+window.addEventListener('hashchange',route);
+
+const HOT=window.claude&&window.claude.hot;
+if(HOT&&HOT.snapshot)HOT.snapshot(()=>({ci:st.ci,rt:st.rt}));
+const boot=d=>{if(d&&d.ci)st.ci=d.ci;if(d&&d.rt)st.rt=Object.assign(emptyRt(),d.rt);route()};
+if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data||{});
+
+if(!SITE){
+ (async()=>{try{const dl=await window.claude.use('downloads');if(dl){st.dl=dl;if(st.view==='profile')render()}}catch(e){}})();
+ (async()=>{try{const s=await window.claude.use('sample');if(s){st.ask=s;if(st.view==='team')render()}}catch(e){}})();
+ (async()=>{
+  const cl=window.claude,tm=setTimeout(()=>{st.tried=true;render()},10000);
+  try{const db=await cl.use('db'),user=await cl.use('user');
+   if(db&&user){st.db=db;st.user=user;st.me=await user.id();const base='data/users/'+st.me;
+    if(!st.myName){try{const me=await user.me();if(me&&me.name){st.myName=me.name.slice(0,40);LS.set('rf.name',st.myName)}}catch(e){}}
+    try{const s=await db.collection(base).doc('results').get();if(s.exists){st.res=s.data();LS.set('rf.res',st.res)}}catch(e){}
+    try{const q=await db.collection(base+'/lists/checkins').get();if(!q.metadata||!q.metadata.fromCache||q.docs.length){st.cis=q.docs.map(d=>d.data()).filter(x=>x&&x.at).sort((a,b)=>a.at-b.at);LS.set('rf.cis',st.cis)}}catch(e){}
+    await loadGroup()}}catch(e){}
+  clearTimeout(tm);st.tried=true;render();
+ })();
+}
+}
+</script>
+</body>
+</html>
