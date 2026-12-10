@@ -546,7 +546,7 @@ function vRate(){
 }
 function members(){
  const M=[];
- if(okRes(st.res)){const p=cleanProfile(Object.assign(myProfileFull(),{n:(st.myName.trim()||'You')}));if(p)M.push({name:(st.myName.trim()||'You')+' (you)',p,self:true})}
+ if(okRes(st.res)){const p=cleanProfile(Object.assign(myProfileFull(),{n:(st.myName.trim()||'You')}));if(p)M.push({name:st.myName.trim()?st.myName.trim()+' (you)':'You',p,self:true})}
  const seen=new Set();
  st.profiles.forEach(x=>{if(x.id===st.me)return;const p=cleanProfile(x.p);if(p){seen.add(p.n+'|'+p.at);M.push({name:(st.names[x.id]&&st.names[x.id].name)||p.n,p,src:'page'})}});
  st.team.forEach((p,i)=>{if(seen.has(p.n+'|'+p.at))return;M.push({name:p.n,p,src:'code',i})});
@@ -555,7 +555,7 @@ function members(){
 }
 function myProfileFull(){const keep=st.opts;st.opts={scores:true,energy:true,mot:true,card:true,ch:true,notes:false,met:true};const p=myProfile();st.opts=keep;return p}
 function teamTips(M){
- const out={fit:[],clash:[],gap:[],shared:[]},nm=x=>x.name.replace(' (you)','');
+ const out={fit:[],clash:[],gap:[],shared:[]},nm=x=>x.name.replace(' (you)','');if(M.length<2)return out;
  SITS.forEach((s,i)=>{const E=M.filter(x=>x.p.en&&typeof x.p.en[i]==='number'&&x.p.S&&x.p.S[i]);const up=E.filter(x=>x.p.en[i]>=5).map(nm),dn=E.filter(x=>x.p.en[i]<=1).map(nm);if(up.length||dn.length)out.fit.push({s:s.n,up,dn})});
  const P=M.filter(x=>x.p.S&&x.p.S[0]);
  for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){for(let d=0;d<4;d++){const A=P[a].p.S[0][d],B=P[b].p.S[0][d],g=Math.abs(A-B);if(g>=40){const hi=A>B?P[a]:P[b],lo=A>B?P[b]:P[a];out.clash.push({g,t:`<b>${esc(nm(hi))} and ${esc(nm(lo))}</b> sit far apart on ${DIMS[d].n.toLowerCase()} (${esc(nm(hi))} more ${DIMS[d].hi.toLowerCase()}, ${esc(nm(lo))} more ${DIMS[d].lo.toLowerCase()}). Tip: ${CLASH[d]}.`})}}
@@ -583,12 +583,14 @@ function vTeam(){
  let h=`<section class="band"><div class="wrap"><h1>Team</h1><p class="lead">Paste share codes from teammates to see everyone together. Codes stay in this browser${st.db?', and people who share with the group on this page appear here automatically':''}.</p>
  <div class="acts" style="margin-top:14px;align-items:flex-start"><textarea id="tpaste" placeholder="Paste one or more share codes or rating codes" style="max-width:640px"></textarea><button data-act="paste" data-src="tpaste">Add to team</button></div>
  <div class="members">${M.map(m=>`<span class="member">${esc(m.name)}${m.src==='code'?`<button class="ghost" data-act="tdel" data-i="${m.i}" aria-label="Remove ${esc(m.name)}">Remove</button>`:m.src==='page'?' <span class="small">on this page</span>':''}</span>`).join('')}</div></div></section>`;
- if(M.length<2)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>Add at least one teammate</h2><p class="lead">${okRes(st.res)?'Your own results are included automatically. ':'Take the test first so your own results are included. '}Ask teammates to take the test, then tap "Create share code" under My range and send it to you.</p></div></div></section>`;
+ const self=M.some(m=>m.self),note=!self?`<p class="snote" style="margin-top:14px"><b>Your own results aren't in this browser yet.</b> The team view shows the people you've added. To include yourself, <a href="#take">take the test</a> in this browser${SITE?'':' (results from the website version stay on the website)'}.</p>`:M.length<2?'<p class="snote" style="margin-top:14px">Add at least one more person to see comparisons, clashes and blind spots.</p>':'';
+ h=h.replace('</div></div></section>',note+'</div></div></section>');
+ if(!M.length)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>Nobody here yet</h2><p class="lead">Ask teammates to take the test, tap "Create share code" under My range and send it to you. Then paste it above.</p></div></div></section>`;
  const P=M.filter(x=>x.p.S&&x.p.S[0]);
  h+=`<section class="band"><div class="wrap first"><div class="mapcol"><div class="fig glass rim spin"><svg id="tmap" role="img" aria-label="Team map: each person's normal day, with an arrow to where they move under deadline pressure"></svg></div><p class="tag">Dots are each person's normal day. Arrows show where they move in a deadline crunch.</p></div>
  <div class="side"><div><h2>Who fits which situation</h2>${T.fit.length?`<div class="tips">${T.fit.map(f=>`<div class="tip"><b>${f.s}</b><br>${f.up.length?'Energised: '+esc(f.up.join(', ')):'Nobody is energised by this.'}${f.dn.length?'<br><span class="small">Drained: '+esc(f.dn.join(', '))+'</span>':''}</div>`).join('')}</div>`:'<p class="small">No energy answers shared yet.</p>'}</div></div></div></section>`;
- h+=`<section class="band"><div class="wrap split"><div class="pane glass"><h2>Watch for</h2><div class="tips">${T.clash.length?T.clash.map(c=>`<div class="tip">${c.t}</div>`).join(''):'<p class="small">No big gaps between people at baseline.</p>'}</div></div>
- <div class="pane glass"><h2>Team blind spots</h2><div class="tips">${T.gap.concat(T.shared).length?T.gap.map(g=>`<div class="tip">${g}</div>`).join('')+T.shared.map(g=>`<div class="tip">${g}</div>`).join(''):'<p class="small">The team covers every trait from end to end.</p>'}</div></div></div></section>`;
+ h+=`<section class="band"><div class="wrap split"><div class="pane glass"><h2>Watch for</h2><div class="tips">${T.clash.length?T.clash.map(c=>`<div class="tip">${c.t}</div>`).join(''):`<p class="small">${M.length<2?'Needs at least two people.':'No big gaps between people at baseline.'}</p>`}</div></div>
+ <div class="pane glass"><h2>Team blind spots</h2><div class="tips">${T.gap.concat(T.shared).length?T.gap.map(g=>`<div class="tip">${g}</div>`).join('')+T.shared.map(g=>`<div class="tip">${g}</div>`).join(''):`<p class="small">${M.length<2?'Needs at least two people.':'The team covers every trait from end to end.'}</p>`}</div></div></div></section>`;
  h+=`<section class="band"><div class="wrap"><h2>Everyone's ranges</h2><div class="strips">${DIMS.map((dm,d)=>`<div class="strip glass"><div class="sh"><h3>${dm.n}</h3></div><div class="poles" style="padding-left:calc(7.5em + 12px)"><span>${dm.lo}</span><span>${dm.hi}</span></div>${P.map(x=>{const v=x.p.S.filter(Boolean).map(r=>r[d]),mn=Math.min(...v),mx=Math.max(...v),ch=x.p.ch&&x.p.ch[d];return `<div class="tstrip"><span class="nm" title="${esc(x.name)}">${esc(x.name.replace(' (you)',''))}</span><div class="track"><i class="band2" style="left:${mn}%;width:${Math.max(mx-mn,1)}%"></i><i class="home" style="left:${x.p.S[0][d]}%"></i>${ch?`<i class="myr" style="left:${ch.v}%;width:14px;height:14px;margin:-7px 0 0 -7px"></i>`:''}</div></div>`}).join('')}</div>`).join('')}</div></div></section>`;
  h+=`<section class="band"><div class="wrap"><div class="pane glass rim"><h2>Get advice from an AI</h2><p class="lead">Builds one message with everyone's shared results and asks for practical ways to work together. Paste it into Claude or any AI${st.ask?', or ask Claude right here':''}.</p>
  <div class="acts" style="margin-top:14px"><button data-act="tprompt">Copy team prompt</button>${st.ask?`<button class="ghost" data-act="tasK" ${st.asking?'disabled':''}>${st.asking?'Asking Claude…':'Ask Claude here'}</button>`:''}</div>
@@ -722,7 +724,7 @@ document.addEventListener('click',async e=>{
   else{st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
  else if(a==='copyrcode'){await copyText(`I rated you on Rangefinder. Open Rangefinder, go to My range or Team and paste this code:\n${st.rcode}`,'Copied: paste it in a message')}
  else if(a==='paste'){const src=$('#'+b.dataset.src),t=src?src.value:'';if(!t.trim())return;const r=await importCodes(t);
-  if(!r.found)toast('No Rangefinder code found in that text');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
+  if(!r.found)toast('No Rangefinder code found in that text');else if(r.np&&!okRes(st.res))toast(r.np+' added. Take the test in this browser to include yourself');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
  else if(a==='tdel'){st.team.splice(+b.dataset.i,1);LS.set('rf.team',st.team);render()}
  else if(a==='rdel'){st.recv.splice(+b.dataset.i,1);LS.set('rf.recv',st.recv);render()}
  else if(a==='tprompt'){await copyText(teamPrompt(members()),'Team prompt copied: paste it into your AI')}
