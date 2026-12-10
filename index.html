@@ -93,6 +93,7 @@ nav a[aria-current=page]{color:var(--ink);background:var(--g1);box-shadow:inset 
 .fig .axl{fill:var(--mut);font-weight:600}.fig .hull{fill:var(--ink);fill-opacity:.08;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
 .fig .pt{stroke:var(--panel);stroke-width:2.5}.fig .ci{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:.55}.fig .peer{fill:var(--ink);stroke:var(--panel);stroke-width:2}
 .fig .arr{stroke:var(--ink);stroke-width:2;fill:none;opacity:.7}
+.fig .endl{font-size:11px;font-weight:800;fill:var(--mut)}
 .side{display:flex;flex-direction:column;gap:22px}
 .chips{display:grid;gap:6px;margin-top:10px}
 .chip{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
@@ -208,6 +209,10 @@ details p{max-width:70ch;margin-top:8px;color:var(--mut)}
 .tstrip .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tstrip .track{height:22px;margin:0}.tstrip .track .band2{top:5px;bottom:5px}
 .tips{display:grid;gap:10px;margin-top:12px}
+.tv{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-bottom:12px}
+.tv .field{min-width:150px;flex:1}
+.tvarr{font-size:22px;font-weight:800;padding-bottom:10px;color:var(--mut)}
+select{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--g1);color:var(--ink)}
 .roster{display:grid;gap:6px;margin-top:12px}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
 .rrow.offrow{opacity:.55}
@@ -290,7 +295,7 @@ const emptyRt=()=>({target:null,targetName:'',normal:ITEMS.map(()=>null),crunch:
 
 const st={view:'profile',db:null,user:null,me:null,tried:SITE,dl:null,ask:null,
  res:LS.get('rf.res'),draft:LS.get('rf.draft'),cis:LS.get('rf.cis')||[],people:[],ratings:[],profiles:[],names:{},joined:false,shared:false,
- team:LS.get('rf.team')||[],off:LS.get('rf.off')||[],saved:LS.get('rf.teams')||[],recv:LS.get('rf.recv')||[],myName:LS.get('rf.name')||'',
+ team:LS.get('rf.team')||[],tv:Object.assign({from:0,to:1},LS.get('rf.tview')||{}),off:LS.get('rf.off')||[],saved:LS.get('rf.teams')||[],recv:LS.get('rf.recv')||[],myName:LS.get('rf.name')||'',
  opts:Object.assign({scores:true,energy:true,mot:true,card:true,ch:true,peer:true,rate:true,notes:false,met:false},LS.get('rf.shareopts')||{}),
  openCh:null,code:'',rcode:'',advice:'',asking:false,
  ci:{sit:null,vals:[null,null,null,null,null],en:null,note:''},rt:emptyRt()};
@@ -328,12 +333,15 @@ function mapMarkup(S,C,P,W,H){
  h+=placeLabels(pts.map(p=>{const right=p.x<W-m.r-120;return{x:right?p.x+15:p.x-15,y:p.y+4,a:right?'start':'end',t:SITS[p.i].sn+(p.i===0?' (baseline)':'')}}),W,H,m);
  return h;
 }
-function teamMarkup(M,W,H){
+function teamMarkup(M,W,H,fr,to){
  const{h:base,X,Y,m}=frame(W,H);let h=base+'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>';
  const pts=[];
- M.forEach(x=>{const S=x.p.S;if(!S||!S[0])return;const a={x:X(S[0][0]),y:Y(S[0][1])};
-  if(S[1]){const b={x:X(S[1][0]),y:Y(S[1][1])};if(Math.hypot(b.x-a.x,b.y-a.y)>16)h+=`<line class="arr" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" marker-end="url(#ah)"/>`}
-  pts.push({...a,c:colour(S[0][0],S[0][1]),n:x.name})});
+ const cX=v=>Math.min(Math.max(X(v),m.l+12),W-m.r-12),cY=v=>Math.min(Math.max(Y(v),m.t+12),H-m.b-12),ends=[];
+ M.forEach(x=>{const S=x.p.S;if(!S||!S[fr])return;const a={x:cX(S[fr][0]),y:cY(S[fr][1])};
+  if(to>=0&&to!==fr&&S[to]){const b={x:cX(S[to][0]),y:cY(S[to][1])};if(Math.hypot(b.x-a.x,b.y-a.y)>16){h+=`<line class="arr" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" marker-end="url(#ah)"/>`;ends.push({x:b.x,y:b.y,t:initials(x.p.n)})}}
+  pts.push({...a,c:colour(S[fr][0],S[fr][1]),n:x.name.replace(' (you)','')})});
+ const grp=[];ends.forEach(e=>{const g=grp.find(q=>Math.hypot(q.x-e.x,q.y-e.y)<14);if(g)g.t+=', '+e.t;else grp.push({...e})});
+ grp.forEach(e=>{const left=e.x>W-m.r-40;h+=`<text class="endl" x="${(left?e.x-10:e.x+10).toFixed(1)}" y="${(e.y-8).toFixed(1)}" text-anchor="${left?'end':'start'}">${esc(e.t)}</text>`});
  pts.forEach(p=>{h+=`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10" style="fill:var(--${p.c})"/>`});
  h+=placeLabels(pts.map(p=>{const right=p.x<W-m.r-120;return{x:right?p.x+14:p.x-14,y:p.y+4,a:right?'start':'end',t:p.n}}),W,H,m);
  return h;
@@ -610,6 +618,10 @@ function teamPrompt(M){
  L.push('Please give:','1. A short read of the team as a whole: strengths and blind spots.',M.length<=4?'2. For each pair with a notable difference, one concrete way to work well together.':`2. There are ${M.length} people, so do not cover every pair: pick the 4 or 5 pairs where a difference matters most, and give one concrete way for each to work well together.`,'3. Who should lead or own which situations (deadline crunches, challenged ideas, new projects, leading) and why, using the energy answers.','4. Three to five team agreements we could adopt this week.','5. Anything that looks contradictory or worth talking through together.','6. Finish by asking us what the team is actually working on (the task or project, what is coming up, deadlines and roles), so you can follow up with more specific recommendations.','Be specific to these people, keep it practical, and do not label anyone with a personality type.');
  return L.join('\n');
 }
+function tvCaption(M){const fr=st.tv.from,to=st.tv.to,miss=M.filter(m=>m.p.S&&!m.p.S[fr]).map(m=>m.name.replace(' (you)','')),miss2=to>=0&&to!==fr?M.filter(m=>m.p.S&&m.p.S[fr]&&!m.p.S[to]).map(m=>m.name.replace(' (you)','')):[];
+ return `Dots show each person in: ${SITS[fr].n.toLowerCase()}.`+(to>=0&&to!==fr?` Arrows show where they move in: ${SITS[to].n.toLowerCase()}.`:'')+(miss.length?` Not shown (not rated): ${miss.join(', ')}.`:'')+(miss2.length?` No arrow for ${miss2.join(', ')} (not rated).`:'')}
+function tvControls(M){const o=(sel,inc)=>(inc?`<option value="-1" ${sel===-1?'selected':''}>No arrows</option>`:'')+SITS.map((s,i)=>`<option value="${i}" ${sel===i?'selected':''}>${s.n}</option>`).join('');
+ return `<div class="tv"><label class="field"><span>Dots show</span><select id="tvfrom">${o(st.tv.from,false)}</select></label><span class="tvarr" aria-hidden="true">→</span><label class="field"><span>Arrows point to</span><select id="tvto">${o(st.tv.to,true)}</select></label><button class="ghost mini" data-act="tvswap" aria-label="Swap dots and arrows">Swap</button></div>`}
 function vTeam(){
  const ALL=members(),M=ALL.filter(m=>m.on),T=teamTips(M),key=new Set(M.map(m=>m.key));
  const curSaved=st.saved.find(t=>t.keys.length===key.size&&t.keys.every(k=>key.has(k)));
@@ -625,7 +637,7 @@ function vTeam(){
  h=h.replace('</div></div></section>',note+'</div></div></section>');
  if(!M.length)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>${ALL.length?'Nobody switched on':'Nobody here yet'}</h2><p class="lead">Ask teammates to take the test, tap "Create share code" under My range and send it to you. Then paste it above.</p></div></div></section>`;
  const P=M.filter(x=>x.p.S&&x.p.S[0]);
- h+=`<section class="band"><div class="wrap first"><div class="mapcol"><div class="fig glass rim spin"><svg id="tmap" role="img" aria-label="Team map: each person's normal day, with an arrow to where they move under deadline pressure"></svg></div><p class="tag">Dots are each person's normal day. Arrows show where they move in a deadline crunch.</p></div>
+ h+=`<section class="band"><div class="wrap first"><div class="mapcol">${tvControls(M)}<div class="fig glass rim spin"><svg id="tmap" role="img" aria-label="Team map: ${esc(tvCaption(M))}"></svg></div><p class="tag">${esc(tvCaption(M))}</p></div>
  <div class="side"><div><h2>Who fits which situation</h2>${T.fit.length?`<div class="tips">${T.fit.map(f=>`<div class="tip"><b>${f.s}</b><br>${f.up.length?'Energised: '+esc(f.up.join(', ')):'Nobody is energised by this.'}${f.dn.length?'<br><span class="small">Drained: '+esc(f.dn.join(', '))+'</span>':''}</div>`).join('')}</div>`:'<p class="small">No energy answers shared yet.</p>'}</div></div></div></section>`;
  h+=`<section class="band"><div class="wrap split"><div class="pane glass"><h2>Watch for</h2><div class="tips">${T.clash.length?T.clash.map(c=>`<div class="tip">${c.t}</div>`).join(''):`<p class="small">${M.length<2?'Needs at least two people.':'No big gaps between people at baseline.'}</p>`}</div></div>
  <div class="pane glass"><h2>Team blind spots</h2><div class="tips">${T.gap.concat(T.shared).length?T.gap.map(g=>`<div class="tip">${g}</div>`).join('')+T.shared.map(g=>`<div class="tip">${g}</div>`).join(''):`<p class="small">${M.length<2?'Needs at least two people.':'The team covers every trait from end to end.'}</p>`}</div></div></div></section>`;
@@ -691,7 +703,7 @@ function render(){
  const svg=$('#map');
  if(svg){const has=okRes(st.res),S=has?mine():SAMPLE,C=has?st.cis.filter(c=>Array.isArray(c.vals)).map(c=>[c.vals[0],c.vals[1]]):SAMPLE_CI,ag=has?peerAgg():null,P=ag&&ag.normal[0]!==null&&ag.normal[1]!==null?[ag.normal[0],ag.normal[1]]:null;svg._draw=(W,H)=>mapMarkup(S,C,P,W,H);figRO.observe(svg);drawFig(svg)}
  const tm=$('#tmap');
- if(tm){const M=activeMembers();tm._draw=(W,H)=>teamMarkup(M,W,H);figRO.observe(tm);drawFig(tm)}
+ if(tm){const M=activeMembers(),fr=st.tv.from,to=st.tv.to;tm._draw=(W,H)=>teamMarkup(M,W,H,fr,to);figRO.observe(tm);drawFig(tm)}
  const adv=$('#advice');if(adv)adv.textContent=st.advice;
 }
 function route(){const h=location.hash.slice(1);st.view=['take','checkin','rate','profile','team'].includes(h)?h:'profile';render();window.scrollTo(0,0)}
@@ -712,6 +724,7 @@ async function loadGroup(){
 
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='tvfrom'||t.id==='tvto'){st.tv[t.id==='tvfrom'?'from':'to']=+t.value;LS.set('rf.tview',st.tv);render();return}
  if(t.id==='nocrunch'){st.rt.noCrunch=t.checked;render();return}
  if(t.id==='skipq'){st.draft.skip[st.draft.step]=t.checked;LS.set('rf.draft',st.draft);render();return}
  if(t.dataset&&t.dataset.tkey!==undefined){const k=t.dataset.tkey;st.off=st.off.filter(x=>x!==k);if(!t.checked)st.off.push(k);LS.set('rf.off',st.off);st.advice='';render();return}
@@ -765,6 +778,7 @@ document.addEventListener('click',async e=>{
  else if(a==='copyrcode'){await copyText(`I rated you on Rangefinder. Open Rangefinder, go to My range or Team and paste this code:\n${st.rcode}`,'Copied: paste it in a message')}
  else if(a==='paste'){const src=$('#'+b.dataset.src),t=src?src.value:'';if(!t.trim())return;const r=await importCodes(t);
   if(!r.found)toast('No Rangefinder code found in that text');else if(r.np&&!okRes(st.res))toast(r.np+' added. Take the test in this browser to include yourself');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
+ else if(a==='tvswap'){if(st.tv.to<0)return;st.tv={from:st.tv.to,to:st.tv.from};LS.set('rf.tview',st.tv);render()}
  else if(a==='tall'||a==='tnone'){st.off=a==='tall'?[]:members().map(m=>m.key);LS.set('rf.off',st.off);st.advice='';render()}
  else if(a==='tsave'){const n=($('#tname').value||'').trim().slice(0,40);if(!n){toast('Give the team a name');$('#tname').focus();return}const keys=activeMembers().map(m=>m.key);st.saved=st.saved.filter(t=>t.name!==n);st.saved.push({name:n,keys});LS.set('rf.teams',st.saved);toast('Saved "'+n+'"');render()}
  else if(a==='tload'){const t=st.saved[+b.dataset.i];if(!t)return;st.off=members().map(m=>m.key).filter(k=>!t.keys.includes(k));LS.set('rf.off',st.off);st.advice='';render();const miss=t.keys.filter(k=>!members().some(m=>m.key===k)).length;if(miss)toast(miss+' saved '+(miss>1?'people are':'person is')+' no longer in your list')}
