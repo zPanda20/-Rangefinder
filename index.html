@@ -254,6 +254,7 @@ const ITEMS=[
  [4,'react openly in the moment','stay even and react later'],
  [4,'show stress openly','keep stress private'],
  [4,'go over what went wrong','reset and go again']];
+const RITEMS={3:['bring up the facts first','bring up how people will feel first'],7:['keep options open as long as possible','push to lock decisions in'],10:['talk about the details','talk about the big picture'],11:['talk about the next step','talk about the long term'],13:['show stress openly','seem calm even under stress']};
 const NI=ITEMS.length,CI=[0,3,6,10,12],VER=4;
 const MOTS=[
  {n:'Knowledge',o:'Theoretical',d:'Learning, understanding how things work, getting to the truth.',h:'learning something real'},
@@ -414,8 +415,8 @@ function cleanProfile(x){
 }
 function cleanRating(x){
  const ok=a=>Array.isArray(a)&&a.length===NI&&a.every(v=>num(v,0,6));
- if(!x||x.t!=='r'||!ok(x.normal)||!ok(x.crunch))return null;
- return{from:str(x.from,40).trim()||'A teammate',to:str(x.to,40),normal:x.normal.slice(),crunch:x.crunch.slice(),at:num(x.at,0,1e14)?x.at:Date.now()};
+ if(!x||x.t!=='r'||!ok(x.normal)||(x.crunch!==null&&!ok(x.crunch)))return null;
+ return{from:str(x.from,40).trim()||'A teammate',to:str(x.to,40),normal:x.normal.slice(),crunch:x.crunch?x.crunch.slice():null,at:num(x.at,0,1e14)?x.at:Date.now()};
 }
 function myProfile(){
  const r=st.res,S=mine(),o=st.opts,p={t:'p',v:VER,n:st.myName.trim()||'Me',at:r.at};
@@ -507,7 +508,7 @@ function about(){return `<section class="band"><div class="wrap"><details><summa
 <p>The colours combine two axes used in DISC-style colour models: pace (Marston's dominance and influence vs steadiness and compliance, Jung's extraversion) and focus (Jung's thinking vs feeling). Structure, thinking style and composure come from the wider Big Five picture. Each situation also asks whether it usually drains or energises you, because people can act outside their natural style but it costs them energy (Brian Little's work on acting out of character). Each trait is measured with three paired statements in each situation, written for this tool rather than taken from a published item bank, so treat differences under about 15 points as noise. The six motivators follow Eduard Spranger's value types, with the names TTI later gave them. Measuring each trait across situations follows William Fleeson's research showing that one person's behaviour varies across situations about as much as people differ from each other.</p>
 <p>This is a self-reflection and team-conversation tool, not a validated psychometric test. Do not use it for hiring or performance decisions.</p></details></div></section>`}
 
-function itemRow(g,s,i,val,who){const it=ITEMS[i];return `<div class="item"><span class="lo">${it[1]}</span><div class="dots" role="radiogroup" aria-label="${esc(it[1]+' or '+it[2])}">${[0,1,2,3,4,5,6].map(v=>`<label class="dot s${Math.abs(v-3)}"><input type="radio" name="${g}${s}_${i}" value="${v}" data-g="${g}" data-s="${s}" data-i="${i}" ${val===v?'checked':''} aria-label="${v<3?'Closer to left, '+(3-v):v>3?'Closer to right, '+(v-3):'A bit of both'}"><span></span></label>`).join('')}</div><span class="hi">${it[2]}</span></div>`}
+function itemRow(g,s,i,val,rater){const it=rater&&RITEMS[i]?[ITEMS[i][0],...RITEMS[i]]:ITEMS[i];return `<div class="item"><span class="lo">${it[1]}</span><div class="dots" role="radiogroup" aria-label="${esc(it[1]+' or '+it[2])}">${[0,1,2,3,4,5,6].map(v=>`<label class="dot s${Math.abs(v-3)}"><input type="radio" name="${g}${s}_${i}" value="${v}" data-g="${g}" data-s="${s}" data-i="${i}" ${val===v?'checked':''} aria-label="${v<3?'Closer to left, '+(3-v):v>3?'Closer to right, '+(v-3):'A bit of both'}"><span></span></label>`).join('')}</div><span class="hi">${it[2]}</span></div>`}
 function enRow(g,s,val){return `<div class="item"><span class="lo">drained</span><div class="dots" role="radiogroup" aria-label="Drained or energised">${[0,1,2,3,4,5,6].map(v=>`<label class="dot s${Math.abs(v-3)}"><input type="radio" name="${g}${s}" value="${v}" data-g="${g}" data-s="${s}" ${val===v?'checked':''} aria-label="${v<3?'Drained, '+(3-v):v>3?'Energised, '+(v-3):'Neither'}"><span></span></label>`).join('')}</div><span class="hi">energised</span></div>`}
 function cntTxt(d){const n=d.ans[d.step].filter(v=>v!==null).length+(d.en[d.step]!==null?1:0);return n+' of '+(NI+1)+' answered'}
 function vTake(){
@@ -543,16 +544,21 @@ function vCheckin(){
  <h3 style="margin-top:30px">Your two weeks</h3><div class="days">${days.join('')}</div><p class="small" style="margin-top:6px">Aim for one or two a day. A phone reminder at lunch and end of day works well.</p>
  ${recent.length?`<ul class="log">${recent.map(x=>{const cl=colour(x.vals[0],x.vals[1]);return `<li><i class="sw c-${cl}"></i><div><b>${x.sit===5?'Something else':esc(SITS[x.sit]?SITS[x.sit].n:'')}</b> <span class="small">${esc(new Date(x.at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${COL[cl]}${typeof x.en==='number'?' · '+enTxt(x.en).toLowerCase():''}</span>${x.note?`<p class="small">${esc(x.note)}</p>`:''}</div><button class="ghost mini" data-act="cidel" data-at="${Number(x.at)}">Delete</button></li>`}).join('')}</ul>`:''}</div></section>`;
 }
-function rateForm(n){const cnt=st.rt.normal.concat(st.rt.crunch).filter(v=>v!==null).length;
- return `<h2 style="margin-top:22px">${SITS[0].q}, ${n} tends to…</h2><div class="items">${ITEMS.map((_,i)=>itemRow('rn',0,i,st.rt.normal[i])).join('')}</div>
- <h2 style="margin-top:30px">${SITS[1].q}, ${n} tends to…</h2><div class="items">${ITEMS.map((_,i)=>itemRow('rc',0,i,st.rt.crunch[i])).join('')}</div>
- <div class="navb"><span class="cnt" id="rcnt">${cnt} of ${NI*2} answered</span><button class="ghost" data-act="unpick">Cancel</button><button id="rsave" data-act="rsave" ${cnt<NI*2?'disabled':''}>${st.db&&st.rt.target?'Save rating':'Create rating code'}</button></div>`}
+const rtNeed=()=>NI*(st.rt.noCrunch?1:2),rtDone=()=>st.rt.normal.filter(v=>v!==null).length+(st.rt.noCrunch?0:st.rt.crunch.filter(v=>v!==null).length);
+const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function rateForm(n){const cnt=rtDone(),need=rtNeed();
+ return `<p class="small" style="margin-top:10px">Rate what you have actually seen them do, not what you guess they think.</p>
+ <h2 style="margin-top:22px">From what you've seen, ${lc(SITS[0].q)}, ${n} tends to…</h2><div class="items">${ITEMS.map((_,i)=>itemRow('rn',0,i,st.rt.normal[i],true)).join('')}</div>
+ <h2 style="margin-top:30px">From what you've seen, ${lc(SITS[1].q)}, ${n} tends to…</h2>
+ <label class="skipq"><input type="checkbox" id="nocrunch" ${st.rt.noCrunch?'checked':''}> I haven't seen ${n} in a deadline crunch</label>
+ <div class="items" ${st.rt.noCrunch?'hidden':''}>${ITEMS.map((_,i)=>itemRow('rc',0,i,st.rt.crunch[i],true)).join('')}</div>
+ <div class="navb"><span class="cnt" id="rcnt">${cnt} of ${need} answered</span><button class="ghost" data-act="unpick">Cancel</button><button id="rsave" data-act="rsave" ${cnt<need?'disabled':''}>${st.db&&st.rt.target?'Save rating':'Create rating code'}</button></div>`}
 function vRate(){
  let h=`<section class="band"><div class="wrap"><h1>Rate a teammate</h1>`;
  if(st.rcode)return h+`<p class="lead">Send this code to ${esc(st.rt.targetName||'them')}. They paste it into Rangefinder under My range or Team. It includes your name.</p><textarea class="codebox" id="rcodeout" readonly style="margin-top:14px;max-width:900px">${esc(st.rcode)}</textarea><div class="acts" style="margin-top:10px"><button data-act="copyrcode">Copy message with code</button><button class="ghost" data-act="rdone">Rate someone else</button>${st.fromTeam?'<a class="btn ghost" href="#team">Back to Team</a>':''}</div></div></section>`;
  const nm=id=>(st.names[id]&&st.names[id].name)||'Someone';
  if(st.rt.target)return h+`<p class="lead">How does ${esc(nm(st.rt.target))} usually act? Your rating is saved on this page with your name.</p>`+rateForm(esc(nm(st.rt.target)))+`</div></section>`;
- if(st.rt.targetName)return h+`<p class="lead">How does ${esc(st.rt.targetName)} usually act? 30 quick answers, then you get a code to send them.</p>${st.myName.trim()?'':`<div class="field" style="margin-top:14px"><span>Your name (goes in the code so they know who rated them)</span><input type="text" id="myname2" maxlength="40"></div>`}`+rateForm(esc(st.rt.targetName))+`</div></section>`;
+ if(st.rt.targetName)return h+`<p class="lead">How does ${esc(st.rt.targetName)} usually act? Up to 30 quick answers, then you get a code to send them.</p>${st.myName.trim()?'':`<div class="field" style="margin-top:14px"><span>Your name (goes in the code so they know who rated them)</span><input type="text" id="myname2" maxlength="40"></div>`}`+rateForm(esc(st.rt.targetName))+`</div></section>`;
  let list='';
  if(st.db){const mineR=st.ratings.find(r=>r.rater===st.me),others=st.people.filter(p=>p.id!==st.me);
   list=`<h3 style="margin-top:22px">People on this page</h3>${others.length?`<div class="people">${others.map(p=>`<button class="ghost" data-act="pick" data-id="${esc(p.id)}"><span>${esc(nm(p.id))}</span><span class="small">${mineR&&mineR.targets&&mineR.targets[p.id]?'Rated ✓':'Rate'}</span></button>`).join('')}</div>`:'<p class="small" style="margin-top:8px">Nobody is listed yet. People turn on "Let teammates rate me" under My range.</p>'}<h3 style="margin-top:26px">Or make a rating code</h3>`}
@@ -595,7 +601,7 @@ function teamPrompt(M){
   if(p.S)SITS.forEach((s,i)=>{const r=p.S[i];L.push(r?`- ${s.n}: ${COL[colour(r[0],r[1])]}; `+DIMS.map((d,k)=>d.n+' '+r0(r[k])).join(', ')+(p.en&&typeof p.en[i]==='number'?'; energy: '+enTxt(p.en[i]).toLowerCase():''):`- ${s.n}: not rated (hasn't really been in this situation)`)});
   if(p.ch&&Object.keys(p.ch).length)L.push('- Own read on a normal day: '+Object.keys(p.ch).map(d=>`${DIMS[d].n} ${r0(p.ch[d].v)}${p.ch[d].why?' ("'+p.ch[d].why+'")':''}`).join('; '));
   if(p.S){const all=p.S.filter(Boolean).flat(),ext=all.filter(v=>v<=6||v>=94).length;if(ext>=6&&ext/all.length>=0.25)L.push(`- Answer style: uses the very ends of the scale more than most (${ext} of ${all.length} scores at or near 0 or 100), so their swings may look bigger than they really are`)}
-  if(p.peer){const f=a=>DIMS.map((d,k)=>a[k]===null?null:d.n+' '+a[k]).filter(Boolean).join(', ');L.push(`- How teammates rate them (${p.peer.n} rater${p.peer.n>1?'s':''}): normal day ${f(p.peer.normal)}; deadline crunch ${f(p.peer.crunch)}`)}
+  if(p.peer){const f=a=>DIMS.map((d,k)=>a[k]===null?null:d.n+' '+a[k]).filter(Boolean).join(', ');L.push(`- How teammates rate them (${p.peer.n} rater${p.peer.n>1?'s':''}): normal day ${f(p.peer.normal)||'not rated'}; deadline crunch ${f(p.peer.crunch)||'not seen by raters'}`)}
   else L.push('- Teammate ratings: none yet');
   if(p.pts)L.push('- Motivators: '+p.pts.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).map(([v,k])=>`${MOTS[k].n} ${v}`).join(', '));
   const card=p.S?manual(p.S,{en:p.en,pts:p.pts,met:p.met,ch:p.ch}):p.card;
@@ -706,6 +712,7 @@ async function loadGroup(){
 
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='nocrunch'){st.rt.noCrunch=t.checked;render();return}
  if(t.id==='skipq'){st.draft.skip[st.draft.step]=t.checked;LS.set('rf.draft',st.draft);render();return}
  if(t.dataset&&t.dataset.tkey!==undefined){const k=t.dataset.tkey;st.off=st.off.filter(x=>x!==k);if(!t.checked)st.off.push(k);LS.set('rf.off',st.off);st.advice='';render();return}
  if(t.dataset&&t.dataset.opt){st.opts[t.dataset.opt]=t.checked;LS.set('rf.shareopts',st.opts);st.code='';return}
@@ -715,7 +722,7 @@ document.addEventListener('change',e=>{
  else if(g==='cs'){st.ci.sit=v;updCi()}
  else if(g==='c'){st.ci.vals[+t.dataset.s]=v/6*100;updCi()}
  else if(g==='ce'){st.ci.en=v;updCi()}
- else if(g==='rn'||g==='rc'){st.rt[g==='rn'?'normal':'crunch'][i]=v;const n=st.rt.normal.concat(st.rt.crunch).filter(x=>x!==null).length;$('#rcnt').textContent=n+' of '+(NI*2)+' answered';$('#rsave').disabled=n<NI*2}
+ else if(g==='rn'||g==='rc'){st.rt[g==='rn'?'normal':'crunch'][i]=v;$('#rcnt').textContent=rtDone()+' of '+rtNeed()+' answered';$('#rsave').disabled=rtDone()<rtNeed()}
 });
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='note')st.ci.note=t.value;
@@ -746,15 +753,15 @@ document.addEventListener('click',async e=>{
  else if(a==='cisave'){const c=st.ci;await saveCi({at:Date.now(),sit:c.sit,vals:c.vals.slice(),en:c.en,note:c.note.slice(0,200)});st.ci={sit:null,vals:[null,null,null,null,null],en:null,note:''};toast('Check-in saved');render()}
  else if(a==='cidel'){await delCi(+b.dataset.at);render()}
  else if(a==='join'||a==='leave'){if(!st.db)return;b.disabled=true;try{const ref=st.db.doc('people/'+st.me);if(a==='join')await ref.set({id:st.me,at:Date.now()});else await ref.delete();toast(a==='join'?'Teammates can now find you':'You are no longer listed')}catch(err){toast('Could not update: you may need edit access to this page')}await loadGroup()}
- else if(a==='pick'){const id=b.dataset.id,mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch)};render();window.scrollTo(0,0)}
+ else if(a==='pick'){const id=b.dataset.id,mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch),noCrunch:!!(prev&&prev.normal&&!prev.crunch)};render();window.scrollTo(0,0)}
  else if(a==='rstart'){const n=($('#rtname').value||'').trim().slice(0,40);if(!st.myName.trim()){toast('Add your name first');return}if(!n){toast('Add who you are rating');return}st.rt=emptyRt();st.rt.targetName=n;render();window.scrollTo(0,0)}
  else if(a==='unpick'||a==='rdone'){const back=st.fromTeam&&a==='unpick';st.rt=emptyRt();st.rcode='';st.fromTeam=false;if(back)location.hash='#team';else render()}
  else if(a==='rsave'){
   if(st.db&&st.rt.target){b.disabled=true;const ref=st.db.doc('ratings/'+st.me);let cur={rater:st.me,targets:{}};
    try{const s=await ref.get();if(s.exists){const d=s.data();cur={rater:st.me,targets:Object.assign({},d&&d.targets||{})}}
-    cur.targets[st.rt.target]={normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()};await ref.set(cur);toast('Rating saved');st.rt=emptyRt();await loadGroup()}
+    cur.targets[st.rt.target]={normal:st.rt.normal.slice(),crunch:st.rt.noCrunch?null:st.rt.crunch.slice(),at:Date.now()};await ref.set(cur);toast('Rating saved');st.rt=emptyRt();await loadGroup()}
    catch(err){b.disabled=false;toast('Could not save: you may need edit access to this page')}}
-  else{if(!st.myName.trim()){toast('Add your name first');const n=$('#myname2');if(n)n.focus();b.disabled=false;return}st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
+  else{if(!st.myName.trim()){toast('Add your name first');const n=$('#myname2');if(n)n.focus();b.disabled=false;return}st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.noCrunch?null:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
  else if(a==='copyrcode'){await copyText(`I rated you on Rangefinder. Open Rangefinder, go to My range or Team and paste this code:\n${st.rcode}`,'Copied: paste it in a message')}
  else if(a==='paste'){const src=$('#'+b.dataset.src),t=src?src.value:'';if(!t.trim())return;const r=await importCodes(t);
   if(!r.found)toast('No Rangefinder code found in that text');else if(r.np&&!okRes(st.res))toast(r.np+' added. Take the test in this browser to include yourself');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
@@ -763,7 +770,7 @@ document.addEventListener('click',async e=>{
  else if(a==='tload'){const t=st.saved[+b.dataset.i];if(!t)return;st.off=members().map(m=>m.key).filter(k=>!t.keys.includes(k));LS.set('rf.off',st.off);st.advice='';render();const miss=t.keys.filter(k=>!members().some(m=>m.key===k)).length;if(miss)toast(miss+' saved '+(miss>1?'people are':'person is')+' no longer in your list')}
  else if(a==='tunsave'){st.saved.splice(+b.dataset.i,1);LS.set('rf.teams',st.saved);render()}
  else if(a==='trate'){const m=members().find(x=>x.key===b.dataset.k);if(!m)return;st.rcode='';
-  if(st.db&&m.id&&st.people.some(p=>p.id===m.id)){const mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[m.id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:m.id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch)}}
+  if(st.db&&m.id&&st.people.some(p=>p.id===m.id)){const mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[m.id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:m.id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch),noCrunch:!!(prev&&prev.normal&&!prev.crunch)}}
   else{st.rt=emptyRt();st.rt.targetName=m.p.n}
   st.fromTeam=true;location.hash='#rate'}
  else if(a==='tdel'){st.team.splice(+b.dataset.i,1);LS.set('rf.team',st.team);render()}
