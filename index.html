@@ -208,6 +208,15 @@ details p{max-width:70ch;margin-top:8px;color:var(--mut)}
 .tstrip .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tstrip .track{height:22px;margin:0}.tstrip .track .band2{top:5px;bottom:5px}
 .tips{display:grid;gap:10px;margin-top:12px}
+.roster{display:grid;gap:6px;margin-top:12px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
+.rrow.offrow{opacity:.55}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--em)}
+.racts{display:flex;gap:6px}
+.member.cur{box-shadow:inset 0 0 0 2px var(--em)}
+.member button.ghost{box-shadow:none;background:transparent}
+@media(max-width:520px){.rrow{grid-template-columns:minmax(0,1fr) auto}.rrow .small{grid-column:1/-1;order:3}}
 .tip{padding:12px 14px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line)}
 .advice{white-space:pre-wrap;margin-top:12px;padding:16px;border-radius:12px;background:var(--g1);box-shadow:inset 0 0 0 1px var(--line);max-width:80ch}
 </style>
@@ -280,8 +289,8 @@ const emptyRt=()=>({target:null,targetName:'',normal:ITEMS.map(()=>null),crunch:
 
 const st={view:'profile',db:null,user:null,me:null,tried:SITE,dl:null,ask:null,
  res:LS.get('rf.res'),draft:LS.get('rf.draft'),cis:LS.get('rf.cis')||[],people:[],ratings:[],profiles:[],names:{},joined:false,shared:false,
- team:LS.get('rf.team')||[],recv:LS.get('rf.recv')||[],myName:LS.get('rf.name')||'',
- opts:Object.assign({scores:true,energy:true,mot:true,card:true,ch:true,peer:true,notes:false,met:false},LS.get('rf.shareopts')||{}),
+ team:LS.get('rf.team')||[],off:LS.get('rf.off')||[],saved:LS.get('rf.teams')||[],recv:LS.get('rf.recv')||[],myName:LS.get('rf.name')||'',
+ opts:Object.assign({scores:true,energy:true,mot:true,card:true,ch:true,peer:true,rate:true,notes:false,met:false},LS.get('rf.shareopts')||{}),
  openCh:null,code:'',rcode:'',advice:'',asking:false,
  ci:{sit:null,vals:[null,null,null,null,null],en:null,note:''},rt:emptyRt()};
 
@@ -398,6 +407,7 @@ function cleanProfile(x){
  if(Array.isArray(x.met)&&x.met.length===6&&x.met.every(v=>num(v,1,5)))p.met=x.met.slice();
  if(Array.isArray(x.card))p.card=x.card.slice(0,16).map(l=>str(l,300)).filter(Boolean);
  if(x.ch&&typeof x.ch==='object'){p.ch={};for(let d=0;d<5;d++){const c=x.ch[d];if(c&&num(c.v,0,100))p.ch[d]={v:c.v,why:str(c.why,300)}}}
+ p.rate=x.rate!==false;
  if(x.peer&&num(x.peer.n,1,99)){const a=v=>Array.isArray(v)&&v.length===5?v.map(n=>num(n,0,100)?n:null):null;const pn=a(x.peer.normal),pc=a(x.peer.crunch);if(pn)p.peer={n:x.peer.n,normal:pn,crunch:pc||[null,null,null,null,null]}}
  if(Array.isArray(x.notes))p.notes=x.notes.slice(0,40).map(n=>({at:num(n&&n.at,0,1e14)?n.at:0,sit:num(n&&n.sit,0,5)?n.sit:5,note:str(n&&n.note,200)})).filter(n=>n.note);
  return p;
@@ -414,6 +424,7 @@ function myProfile(){
  if(o.mot){p.pts=r.pts.slice();if(o.met)p.met=r.met.slice()}
  if(o.card)p.card=manual(S,r);
  if(o.ch&&r.ch)p.ch=JSON.parse(JSON.stringify(r.ch));
+ p.rate=!!o.rate;
  if(o.peer){const ag=peerAgg();if(ag)p.peer={n:ag.n,normal:ag.normal.map(v=>v===null?null:r0(v)),crunch:ag.crunch.map(v=>v===null?null:r0(v))}}
  if(o.notes)p.notes=st.cis.filter(c=>c.note).map(c=>({at:c.at,sit:c.sit,note:c.note}));
  return p;
@@ -483,7 +494,7 @@ function shareBand(){
  return `<section class="band" id="share"><div class="wrap"><div class="pane glass rim"><h2>Share with your team</h2>
  <p class="lead">Make a share code and send it to the people you want to see your results. Nothing is sent anywhere until you copy it, and only what you tick goes in. Anyone who receives the code can read it.</p>
  <div class="field" style="margin-top:14px"><span>Your name, as teammates will see it</span><input type="text" id="myname" maxlength="40" value="${esc(st.myName)}" placeholder="e.g. Luke R."></div>
- <div class="checks">${ck('scores','Situation map and trait ranges')}${ck('energy','Energy by situation')}${ck('mot','Motivator ranking')}${ck('card','How to work with me card')}${ck('ch','Your own reads (challenges)')}${ck('peer','How teammates rated me')}${ck('met','How met each motivator is')}${ck('notes','Check-in notes')}</div>
+ <div class="checks">${ck('scores','Situation map and trait ranges')}${ck('energy','Energy by situation')}${ck('mot','Motivator ranking')}${ck('card','How to work with me card')}${ck('ch','Your own reads (challenges)')}${ck('peer','How teammates rated me')}${ck('rate','Let people with my code rate me')}${ck('met','How met each motivator is')}${ck('notes','Check-in notes')}</div>
  <div class="acts"><button data-act="mkcode">Create share code</button>${st.db?`<button class="ghost" data-act="${st.shared?'unshare':'pubshare'}">${st.shared?'Stop sharing on this page':'Share with the group on this page'}</button>`:''}</div>
  ${st.db?`<p class="small" style="margin-top:8px">${st.shared?'Your profile is visible in Team to everyone this page is shared with. Tap the share button again after changing the ticks to update it.':'"Share with the group" puts the ticked parts in Team for everyone this page is shared with.'}</p>`:''}
  ${st.code?`<label class="small" for="codeout" style="display:block;margin-top:14px">Your share code</label><textarea id="codeout" class="codebox" readonly>${esc(st.code)}</textarea><div class="acts" style="margin-top:8px"><button data-act="copycode">Copy message with code</button></div>`:''}
@@ -538,10 +549,10 @@ function rateForm(n){const cnt=st.rt.normal.concat(st.rt.crunch).filter(v=>v!==n
  <div class="navb"><span class="cnt" id="rcnt">${cnt} of ${NI*2} answered</span><button class="ghost" data-act="unpick">Cancel</button><button id="rsave" data-act="rsave" ${cnt<NI*2?'disabled':''}>${st.db&&st.rt.target?'Save rating':'Create rating code'}</button></div>`}
 function vRate(){
  let h=`<section class="band"><div class="wrap"><h1>Rate a teammate</h1>`;
- if(st.rcode)return h+`<p class="lead">Send this code to ${esc(st.rt.targetName||'them')}. They paste it into Rangefinder under My range or Team. It includes your name.</p><textarea class="codebox" id="rcodeout" readonly style="margin-top:14px;max-width:900px">${esc(st.rcode)}</textarea><div class="acts" style="margin-top:10px"><button data-act="copyrcode">Copy message with code</button><button class="ghost" data-act="rdone">Rate someone else</button></div></div></section>`;
+ if(st.rcode)return h+`<p class="lead">Send this code to ${esc(st.rt.targetName||'them')}. They paste it into Rangefinder under My range or Team. It includes your name.</p><textarea class="codebox" id="rcodeout" readonly style="margin-top:14px;max-width:900px">${esc(st.rcode)}</textarea><div class="acts" style="margin-top:10px"><button data-act="copyrcode">Copy message with code</button><button class="ghost" data-act="rdone">Rate someone else</button>${st.fromTeam?'<a class="btn ghost" href="#team">Back to Team</a>':''}</div></div></section>`;
  const nm=id=>(st.names[id]&&st.names[id].name)||'Someone';
  if(st.rt.target)return h+`<p class="lead">How does ${esc(nm(st.rt.target))} usually act? Your rating is saved on this page with your name.</p>`+rateForm(esc(nm(st.rt.target)))+`</div></section>`;
- if(st.rt.targetName)return h+`<p class="lead">How does ${esc(st.rt.targetName)} usually act? 30 quick answers, then you get a code to send them.</p>`+rateForm(esc(st.rt.targetName))+`</div></section>`;
+ if(st.rt.targetName)return h+`<p class="lead">How does ${esc(st.rt.targetName)} usually act? 30 quick answers, then you get a code to send them.</p>${st.myName.trim()?'':`<div class="field" style="margin-top:14px"><span>Your name (goes in the code so they know who rated them)</span><input type="text" id="myname2" maxlength="40"></div>`}`+rateForm(esc(st.rt.targetName))+`</div></section>`;
  let list='';
  if(st.db){const mineR=st.ratings.find(r=>r.rater===st.me),others=st.people.filter(p=>p.id!==st.me);
   list=`<h3 style="margin-top:22px">People on this page</h3>${others.length?`<div class="people">${others.map(p=>`<button class="ghost" data-act="pick" data-id="${esc(p.id)}"><span>${esc(nm(p.id))}</span><span class="small">${mineR&&mineR.targets&&mineR.targets[p.id]?'Rated ✓':'Rate'}</span></button>`).join('')}</div>`:'<p class="small" style="margin-top:8px">Nobody is listed yet. People turn on "Let teammates rate me" under My range.</p>'}<h3 style="margin-top:26px">Or make a rating code</h3>`}
@@ -552,13 +563,15 @@ function vRate(){
 }
 function members(){
  const M=[];
- if(okRes(st.res)){const p=cleanProfile(Object.assign(myProfileFull(),{n:(st.myName.trim()||'You')}));if(p)M.push({name:st.myName.trim()?st.myName.trim()+' (you)':'You',p,self:true})}
+ if(okRes(st.res)){const p=cleanProfile(Object.assign(myProfileFull(),{n:(st.myName.trim()||'You')}));if(p)M.push({key:'self',name:st.myName.trim()?st.myName.trim()+' (you)':'You',p,self:true})}
  const seen=new Set();
- st.profiles.forEach(x=>{if(x.id===st.me)return;const p=cleanProfile(x.p);if(p){seen.add(p.n+'|'+p.at);M.push({name:(st.names[x.id]&&st.names[x.id].name)||p.n,p,src:'page'})}});
- st.team.forEach((p,i)=>{if(seen.has(p.n+'|'+p.at))return;M.push({name:p.n,p,src:'code',i})});
+ st.profiles.forEach(x=>{if(x.id===st.me)return;const p=cleanProfile(x.p);if(p){seen.add(p.n+'|'+p.at);M.push({key:'page:'+x.id,id:x.id,name:(st.names[x.id]&&st.names[x.id].name)||p.n,p,src:'page'})}});
+ st.team.forEach((p,i)=>{if(seen.has(p.n+'|'+p.at))return;M.push({key:p.n+'|'+p.at,name:p.n,p,src:'code',i})});
  const cnt={};M.forEach(m=>{cnt[m.name]=(cnt[m.name]||0)+1});M.forEach(m=>{if(cnt[m.name]>1&&!m.self)m.name+=' '+initials(m.p.n).slice(0,1)+(m.i??'')});
+ M.forEach(m=>{m.on=!st.off.includes(m.key)});
  return M;
 }
+const activeMembers=()=>members().filter(m=>m.on);
 function myProfileFull(){const keep=st.opts;st.opts={scores:true,energy:true,mot:true,card:true,ch:true,peer:true,notes:false,met:true};const p=myProfile();st.opts=keep;return p}
 function teamTips(M){
  const out={fit:[],clash:[],gap:[],shared:[]},nm=x=>x.name.replace(' (you)','');if(M.length<2)return out;
@@ -592,14 +605,19 @@ function teamPrompt(M){
  return L.join('\n');
 }
 function vTeam(){
- const M=members(),T=teamTips(M);
- let h=`<section class="band"><div class="wrap"><h1>Team</h1><p class="lead">Paste share codes from teammates to see everyone together. Codes stay in this browser${st.db?', and people who share with the group on this page appear here automatically':''}.</p>
- <div class="acts" style="margin-top:14px;align-items:flex-start"><textarea id="tpaste" placeholder="Paste one or more share codes or rating codes" style="max-width:640px"></textarea><button data-act="paste" data-src="tpaste">Add to team</button></div>
- <div class="members">${M.map(m=>`<span class="member">${esc(m.name)}${m.src==='code'?`<button class="ghost" data-act="tdel" data-i="${m.i}" aria-label="Remove ${esc(m.name)}">Remove</button>`:m.src==='page'?' <span class="small">on this page</span>':''}</span>`).join('')}</div></div></section>`;
+ const ALL=members(),M=ALL.filter(m=>m.on),T=teamTips(M),key=new Set(M.map(m=>m.key));
+ const curSaved=st.saved.find(t=>t.keys.length===key.size&&t.keys.every(k=>key.has(k)));
+ let h=`<section class="band"><div class="wrap"><h1>Team</h1><p class="lead">Paste share codes from everyone you work with, then switch people on and off to try different teams. Codes stay in this browser${st.db?', and people who share with the group on this page appear here automatically':''}.</p>
+ <div class="acts" style="margin-top:14px;align-items:flex-start"><textarea id="tpaste" placeholder="Paste one or more share codes or rating codes" style="max-width:640px"></textarea><button data-act="paste" data-src="tpaste">Add people</button></div>
+ ${ALL.length?`<div class="pane glass" style="margin-top:18px"><div class="sh" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between"><h3>People (${M.length} of ${ALL.length} in this team)</h3><div class="acts"><button class="ghost mini" data-act="tall">Everyone</button><button class="ghost mini" data-act="tnone">Nobody</button></div></div>
+ <div class="roster">${ALL.map(m=>`<div class="rrow${m.on?'':' offrow'}"><label class="tog"><input type="checkbox" data-tkey="${esc(m.key)}" ${m.on?'checked':''}><span>${esc(m.name)}</span></label><span class="small">${m.src==='page'?'on this page':m.self?'':m.p.peer?'rated by '+m.p.peer.n:''}</span><span class="racts">${!m.self&&m.p.rate!==false?`<button class="ghost mini" data-act="trate" data-k="${esc(m.key)}">Rate</button>`:''}${m.src==='code'?`<button class="ghost mini" data-act="tdel" data-i="${m.i}" aria-label="Remove ${esc(m.name)}">Remove</button>`:''}</span></div>`).join('')}</div>
+ <div class="acts" style="margin-top:14px;align-items:flex-end"><div class="field" style="flex:1;min-width:200px;max-width:320px"><span>Save this team as</span><input type="text" id="tname" maxlength="40" placeholder="e.g. IOC team" value="${curSaved?esc(curSaved.name):''}"></div><button class="ghost" data-act="tsave" ${M.length?'':'disabled'}>Save team</button></div>
+ ${st.saved.length?`<div class="members">${st.saved.map((t,i)=>`<span class="member${curSaved===t?' cur':''}"><button class="ghost" data-act="tload" data-i="${i}">${esc(t.name)} (${t.keys.length})</button><button class="ghost" data-act="tunsave" data-i="${i}" aria-label="Delete saved team ${esc(t.name)}">×</button></span>`).join('')}</div>`:''}</div>`:''}
+ </div></section>`;
  const rated=M.filter(m=>m.p.peer).length;
- const self=M.some(m=>m.self),note=(M.length>=2&&rated<M.length?`<p class="small" style="margin-top:10px">Teammate ratings: ${rated} of ${M.length} people have them. For a fairer picture, rate each other under <a href="#rate">Rate a teammate</a> and make new share codes afterwards.</p>`:'')+!self?`<p class="snote" style="margin-top:14px"><b>Your own results aren't in this browser yet.</b> The team view shows the people you've added. To include yourself, <a href="#take">take the test</a> in this browser${SITE?'':' (results from the website version stay on the website)'}.</p>`:M.length<2?'<p class="snote" style="margin-top:14px">Add at least one more person to see comparisons, clashes and blind spots.</p>':'';
+ const self=ALL.some(m=>m.self),note=(M.length>=2&&rated<M.length?`<p class="small" style="margin-top:10px">Teammate ratings: ${rated} of ${M.length} people in this team have them. Tap "Rate" next to someone to rate them, and ask them to rate you back.</p>`:'')+(!self?`<p class="snote" style="margin-top:14px"><b>Your own results aren't in this browser yet.</b> The team view shows the people you've added. To include yourself, <a href="#take">take the test</a> in this browser${SITE?'':' (results from the website version stay on the website)'}.</p>`:'')+(ALL.length&&M.length<2?'<p class="snote" style="margin-top:14px">Switch on at least two people to see comparisons, clashes and blind spots.</p>':'');
  h=h.replace('</div></div></section>',note+'</div></div></section>');
- if(!M.length)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>Nobody here yet</h2><p class="lead">Ask teammates to take the test, tap "Create share code" under My range and send it to you. Then paste it above.</p></div></div></section>`;
+ if(!M.length)return h+`<section class="band"><div class="wrap"><div class="pane glass"><h2>${ALL.length?'Nobody switched on':'Nobody here yet'}</h2><p class="lead">Ask teammates to take the test, tap "Create share code" under My range and send it to you. Then paste it above.</p></div></div></section>`;
  const P=M.filter(x=>x.p.S&&x.p.S[0]);
  h+=`<section class="band"><div class="wrap first"><div class="mapcol"><div class="fig glass rim spin"><svg id="tmap" role="img" aria-label="Team map: each person's normal day, with an arrow to where they move under deadline pressure"></svg></div><p class="tag">Dots are each person's normal day. Arrows show where they move in a deadline crunch.</p></div>
  <div class="side"><div><h2>Who fits which situation</h2>${T.fit.length?`<div class="tips">${T.fit.map(f=>`<div class="tip"><b>${f.s}</b><br>${f.up.length?'Energised: '+esc(f.up.join(', ')):'Nobody is energised by this.'}${f.dn.length?'<br><span class="small">Drained: '+esc(f.dn.join(', '))+'</span>':''}</div>`).join('')}</div>`:'<p class="small">No energy answers shared yet.</p>'}</div></div></div></section>`;
@@ -667,7 +685,7 @@ function render(){
  const svg=$('#map');
  if(svg){const has=okRes(st.res),S=has?mine():SAMPLE,C=has?st.cis.filter(c=>Array.isArray(c.vals)).map(c=>[c.vals[0],c.vals[1]]):SAMPLE_CI,ag=has?peerAgg():null,P=ag&&ag.normal[0]!==null&&ag.normal[1]!==null?[ag.normal[0],ag.normal[1]]:null;svg._draw=(W,H)=>mapMarkup(S,C,P,W,H);figRO.observe(svg);drawFig(svg)}
  const tm=$('#tmap');
- if(tm){const M=members();tm._draw=(W,H)=>teamMarkup(M,W,H);figRO.observe(tm);drawFig(tm)}
+ if(tm){const M=activeMembers();tm._draw=(W,H)=>teamMarkup(M,W,H);figRO.observe(tm);drawFig(tm)}
  const adv=$('#advice');if(adv)adv.textContent=st.advice;
 }
 function route(){const h=location.hash.slice(1);st.view=['take','checkin','rate','profile','team'].includes(h)?h:'profile';render();window.scrollTo(0,0)}
@@ -689,6 +707,7 @@ async function loadGroup(){
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='skipq'){st.draft.skip[st.draft.step]=t.checked;LS.set('rf.draft',st.draft);render();return}
+ if(t.dataset&&t.dataset.tkey!==undefined){const k=t.dataset.tkey;st.off=st.off.filter(x=>x!==k);if(!t.checked)st.off.push(k);LS.set('rf.off',st.off);st.advice='';render();return}
  if(t.dataset&&t.dataset.opt){st.opts[t.dataset.opt]=t.checked;LS.set('rf.shareopts',st.opts);st.code='';return}
  if(!t.dataset||!t.dataset.g)return;const g=t.dataset.g,i=+t.dataset.i,v=+t.value;
  if(g==='t'||g==='e'){const d=st.draft;if(g==='t')d.ans[+t.dataset.s][i]=v;else d.en[+t.dataset.s]=v;LS.set('rf.draft',d);$('#cnt').textContent=cntTxt(d);$('#next').disabled=!stepDone(d)}
@@ -729,21 +748,29 @@ document.addEventListener('click',async e=>{
  else if(a==='join'||a==='leave'){if(!st.db)return;b.disabled=true;try{const ref=st.db.doc('people/'+st.me);if(a==='join')await ref.set({id:st.me,at:Date.now()});else await ref.delete();toast(a==='join'?'Teammates can now find you':'You are no longer listed')}catch(err){toast('Could not update: you may need edit access to this page')}await loadGroup()}
  else if(a==='pick'){const id=b.dataset.id,mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch)};render();window.scrollTo(0,0)}
  else if(a==='rstart'){const n=($('#rtname').value||'').trim().slice(0,40);if(!st.myName.trim()){toast('Add your name first');return}if(!n){toast('Add who you are rating');return}st.rt=emptyRt();st.rt.targetName=n;render();window.scrollTo(0,0)}
- else if(a==='unpick'||a==='rdone'){st.rt=emptyRt();st.rcode='';render()}
+ else if(a==='unpick'||a==='rdone'){const back=st.fromTeam&&a==='unpick';st.rt=emptyRt();st.rcode='';st.fromTeam=false;if(back)location.hash='#team';else render()}
  else if(a==='rsave'){
   if(st.db&&st.rt.target){b.disabled=true;const ref=st.db.doc('ratings/'+st.me);let cur={rater:st.me,targets:{}};
    try{const s=await ref.get();if(s.exists){const d=s.data();cur={rater:st.me,targets:Object.assign({},d&&d.targets||{})}}
     cur.targets[st.rt.target]={normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()};await ref.set(cur);toast('Rating saved');st.rt=emptyRt();await loadGroup()}
    catch(err){b.disabled=false;toast('Could not save: you may need edit access to this page')}}
-  else{st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
+  else{if(!st.myName.trim()){toast('Add your name first');const n=$('#myname2');if(n)n.focus();b.disabled=false;return}st.rcode=await encodeCode({t:'r',v:VER,from:st.myName.trim(),to:st.rt.targetName,normal:st.rt.normal.slice(),crunch:st.rt.crunch.slice(),at:Date.now()});render();window.scrollTo(0,0)}}
  else if(a==='copyrcode'){await copyText(`I rated you on Rangefinder. Open Rangefinder, go to My range or Team and paste this code:\n${st.rcode}`,'Copied: paste it in a message')}
  else if(a==='paste'){const src=$('#'+b.dataset.src),t=src?src.value:'';if(!t.trim())return;const r=await importCodes(t);
   if(!r.found)toast('No Rangefinder code found in that text');else if(r.np&&!okRes(st.res))toast(r.np+' added. Take the test in this browser to include yourself');else toast([r.np?r.np+' profile'+(r.np>1?'s':'')+' added':'',r.nr?r.nr+' rating'+(r.nr>1?'s':'')+' added':'',r.bad?r.bad+' could not be read':''].filter(Boolean).join(', '));render()}
+ else if(a==='tall'||a==='tnone'){st.off=a==='tall'?[]:members().map(m=>m.key);LS.set('rf.off',st.off);st.advice='';render()}
+ else if(a==='tsave'){const n=($('#tname').value||'').trim().slice(0,40);if(!n){toast('Give the team a name');$('#tname').focus();return}const keys=activeMembers().map(m=>m.key);st.saved=st.saved.filter(t=>t.name!==n);st.saved.push({name:n,keys});LS.set('rf.teams',st.saved);toast('Saved "'+n+'"');render()}
+ else if(a==='tload'){const t=st.saved[+b.dataset.i];if(!t)return;st.off=members().map(m=>m.key).filter(k=>!t.keys.includes(k));LS.set('rf.off',st.off);st.advice='';render();const miss=t.keys.filter(k=>!members().some(m=>m.key===k)).length;if(miss)toast(miss+' saved '+(miss>1?'people are':'person is')+' no longer in your list')}
+ else if(a==='tunsave'){st.saved.splice(+b.dataset.i,1);LS.set('rf.teams',st.saved);render()}
+ else if(a==='trate'){const m=members().find(x=>x.key===b.dataset.k);if(!m)return;st.rcode='';
+  if(st.db&&m.id&&st.people.some(p=>p.id===m.id)){const mineR=st.ratings.find(r=>r.rater===st.me),prev=mineR&&mineR.targets&&mineR.targets[m.id];const ok=x=>Array.isArray(x)&&x.length===NI?x.map(v=>typeof v==='number'?v:null):ITEMS.map(()=>null);st.rt={target:m.id,targetName:'',normal:ok(prev&&prev.normal),crunch:ok(prev&&prev.crunch)}}
+  else{st.rt=emptyRt();st.rt.targetName=m.p.n}
+  st.fromTeam=true;location.hash='#rate'}
  else if(a==='tdel'){st.team.splice(+b.dataset.i,1);LS.set('rf.team',st.team);render()}
  else if(a==='rdel'){st.recv.splice(+b.dataset.i,1);LS.set('rf.recv',st.recv);render()}
- else if(a==='tprompt'){await copyText(teamPrompt(members()),'Team prompt copied: paste it into your AI')}
+ else if(a==='tprompt'){await copyText(teamPrompt(activeMembers()),'Team prompt copied: paste it into your AI')}
  else if(a==='tasK'){if(!st.ask||st.asking)return;st.asking=true;st.advice='Thinking…';render();
-  try{const r=await st.ask(teamPrompt(members()),{onText:({text})=>{st.advice=text;const el=$('#advice');if(el)el.textContent=text}});st.advice=r.text}
+  try{const r=await st.ask(teamPrompt(activeMembers()),{onText:({text})=>{st.advice=text;const el=$('#advice');if(el)el.textContent=text}});st.advice=r.text}
   catch(err){st.advice=err&&err.code==='rate_limited'?'Claude is busy. Try again in a minute.':err&&err.code==='not_granted'?'Asking Claude is not allowed here. Use "Copy team prompt" instead.':'Could not reach Claude. Use "Copy team prompt" instead.';if(err&&err.code==='not_granted')st.ask=null}
   st.asking=false;render()}
 });
